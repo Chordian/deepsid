@@ -556,9 +556,16 @@ export class USPlayerAdapter {
    *
    * Web Serial requestPort() needs a user gesture, call this from the click of the
    * Connect button of the host
+   * Outside a click pass {picker: false}: only an already granted board or port is
+   * taken, no picker is asked for (requestDevice() without a gesture throws)
+   *
+   * @param {{picker?: boolean}} [opts] picker false skips every device dialog
+   * @returns {Promise<boolean>} true when the link is open
    */
-  async connect() {
+  async connect(opts) {
     await this._ensure();
+    /* _ensure() already took what is granted, a dialog needs the user's click */
+    if (opts && opts.picker === false) return this.isConnected();
     /* Still shut. _ensure() takes granted devices only and is memoized, the retry is in
      * this method
      * The Connect button gives the user gesture a picker needs */
