@@ -297,7 +297,8 @@ USPlayer.prototype = {
 			// Bring the transport up now rather than at the first tune, so the
 			// Connect button and the transport controls can tell the truth
 			// about whether there is anything to play through.
-			return this.adapter.connect().then(function() {
+			// No picker on page load: a picker needs a click.
+			return this.adapter.connect({ picker: false }).then(function() {
 				this.fillMidiOutputs();
 				this.showConnectState();
 				this.refreshPlayState();
