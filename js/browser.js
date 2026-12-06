@@ -40,7 +40,7 @@ function Browser() {
 
 	this.ROOT_HVSC = 'music';
 	this.HVSC_VERSION = 85;
-	this.CGSC_VERSION = 147;
+	this.CGSC_VERSION = 148;
 
 	this.path = "";
 	this.search = "";
@@ -1451,6 +1451,7 @@ Browser.prototype = {
 									'<div class="entry name file'+(this.isSearching || this.isCompoFolder || this.path.substr(0, 2) === "/$" ? ' search' : '')+
 										'" data-name="'+encodeURIComponent(file.filename)+
 										'" data-type="'+file.type+
+										'" data-version="'+file.version+
 										'" data-id="'+file.id+
 										'" data-symid="'+file.symid+
 										'" data-lsite="'+file.labelsite+
@@ -1710,7 +1711,7 @@ Browser.prototype = {
 					});
 
 					var filter = this.setupSortBox();
-					var collections = [], csdbCompoEntry = exoticCollection = publicUploadFolder = "",
+					var collections = [], csdbCompoEntry = exoticCollection = publicUploadFolder = testFilesFolder = "",
 						onlyShowPersonal = this.path === "" && filter === "personal",
 						onlyShowCommon = this.path === "" && filter === "common";
 
@@ -1843,7 +1844,7 @@ Browser.prototype = {
 									'<td class="folder'+musicians+' unselectable '+folderIcon+
 										(folder.hvsc == this.HVSC_VERSION || folder.hvsc == this.CGSC_VERSION ? ' new' : '')+
 										'">'+folderFocus+'<div class="block-wrap"><div class="block'+(isRedirectFolder ? " slimfont" : "")+'">'+
-									(folder.foldername == "SID+FM" ? '<div class="sid_fm">Use JSIDPlay2, Hermit\'s, or USBSID</div>' : '')+
+									(folder.foldername == "SID+FM" ? '<div class="sid_fm">Use JSIDPlay2, Hermit\'s, or reSIDfp</div>' : '')+
 									(folder.filescount > 0 ? '<div class="filescount">'+folder.filescount+'</div>' : '')+
 									(folder.foldername == "_SID Happens" ? '<div class="new-uploads'+(data.uploads.substr(0, 6) == "NO NEW" ? ' no-new' : '')+'">'+data.uploads+'</div>' : '')+
 									'<span class="name entry'+(this.isSearching ? ' search' : '')+'" data-name="'+encodeURIComponent(folder.foldername)+'" data-incompat="'+folder.incompatible+'"'+search_shortcut_or_redirect_folder+'>'+
@@ -1857,6 +1858,8 @@ Browser.prototype = {
 								csdbCompoEntry = folderEntry;
 							else if (folder.foldername == '_Exotic SID Tunes Collection')
 								exoticCollection = folderEntry;
+							else if (folder.foldername == '_Test Files' && main.isAdmin)
+								testFilesFolder = TR_DIVIDER+TR_SPACER+folderEntry;
 							else if (folder.foldername == PATH_UPLOADS)
 								publicUploadFolder = folderEntry+TR_DIVIDER+TR_SPACER;
 							else if ((folder.foldername.substr(0, 1) == "_" || isPublicSymlist) &&
@@ -1893,6 +1896,7 @@ Browser.prototype = {
 							this.folders = publicUploadFolder+collections[1]+collections[0];
 						this.folders += csdbCompoEntry;
 						this.folders += exoticCollection;
+						this.folders += testFilesFolder;
 						this.folders = TR_SPACER+this.folders;
 						this.folders += TR_DIVIDER+this.extra;
 						this.folders += this.symlists;
@@ -2111,6 +2115,7 @@ Browser.prototype = {
 											'<div class="entry name file'+(this.isSearching || this.isCompoFolder || this.path.substr(0, 2) === "/$" ? ' search' : '')+
 												'" data-name="'+encodeURIComponent(file.filename)+
 												'" data-type="'+file.type+
+												'" data-version="'+file.version+
 												'" data-id="'+file.id+
 												'" data-symid="'+file.symid+
 												'" data-lsite="'+file.labelsite+
@@ -5208,7 +5213,7 @@ Browser.prototype = {
 					text: '<h3>Upload SID File Wizard</h3><div class="top-right-corner">1/4</div><p>The SID file contains the following information:</p>'+
 						'<table class="sid-info">'+
 							'<tr><td>Type</td><td>'+data.info.type+' v'+data.info.version+'</td></tr>'+
-							'<tr><td>Clock</td><td>'+data.info.clock_speed+'</td></tr>'+
+							'<tr><td>Clock</td><td>'+data.info.clockspeed+'</td></tr>'+
 							'<tr><td>SID Model</td><td>'+data.info.sidmodel+'</td></tr>'+
 							'<tr><td>Name</td><td>'+data.info.name+'</td></tr>'+
 							'<tr><td>Author</td><td>'+data.info.author+'</td></tr>'+
@@ -5226,7 +5231,7 @@ Browser.prototype = {
 						$("#upload-csdb-id").val("0");
 						$("#upload-lengths-list")
 							.css("background", "")
-							.val("5:00 ".repeat(data.info.subtunes).trim());
+							.val(data.info.lengths);
 						$("#upload-stil-text").val("");
 						$("#upload-file-name-input").val(data.info.filename);
 						$("#upload-file-player-input").val(data.info.player);
@@ -5269,11 +5274,11 @@ Browser.prototype = {
 					wizard: true,
 				}, function() {
 					// Validate that the lengths are correct (don't let the user leave if they are not)
-					var lengths = $("#upload-lengths-list").val().split(" "), nextStep = 3;
+					var lengths = $("#upload-lengths-list").val().trim().split(/\s+/), nextStep = 3;
 					var correctCount = lengths.length == data.info.subtunes;
 					$.each(lengths, function(i, length) {
 						// Check that the format of minutes and seconds are acceptable
-						if (!/(\d+):(\d\d\s)/.test(length+" ") || length.split(":")[0].length > 2 || length.split(":")[1] > 59 || !correctCount) {
+						if (!/^\d{1,2}:[0-5]\d(?:\.\d{3})?$/.test(length) || !correctCount) {
 							var $lengths = $("#upload-lengths-list");
 							// Flash the edit box red a few times indicating a fix is required
 							$lengths.css({

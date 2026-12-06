@@ -136,6 +136,7 @@ function SIDPlayer(emulator) {
 			this.emulatorFlags.slowLoading		= false;
 			this.emulatorFlags.returnCIA		= true;
 			this.emulatorFlags.offline			= false;
+			this.emulatorFlags.sidV5			= false;
 			break;
 
 		case "jsidplay2":
@@ -173,6 +174,7 @@ function SIDPlayer(emulator) {
 			this.emulatorFlags.slowLoading		= true;		// Takes a second or two for a tune to start
 			this.emulatorFlags.returnCIA		= false;
 			this.emulatorFlags.offline			= false;
+			this.emulatorFlags.sidV5			= false;
 			break;
 
 		case "websid":
@@ -223,6 +225,7 @@ function SIDPlayer(emulator) {
 			this.emulatorFlags.slowLoading		= false;
 			this.emulatorFlags.returnCIA		= true;
 			this.emulatorFlags.offline			= false;
+			this.emulatorFlags.sidV5			= false;
 			break;
 
 		case "hermit":
@@ -250,6 +253,7 @@ function SIDPlayer(emulator) {
 			this.emulatorFlags.slowLoading 		= false;
 			this.emulatorFlags.returnCIA 		= true;
 			this.emulatorFlags.offline 			= false;
+			this.emulatorFlags.sidV5			= false;
 			break;
 
 		case "webusb":
@@ -270,6 +274,7 @@ function SIDPlayer(emulator) {
 			this.emulatorFlags.slowLoading 		= false;
 			this.emulatorFlags.returnCIA 		= true;
 			this.emulatorFlags.offline 			= false;
+			this.emulatorFlags.sidV5			= false;
 			break;
 
 		case "asid":
@@ -293,6 +298,7 @@ function SIDPlayer(emulator) {
 			this.emulatorFlags.slowLoading		= false;
 			this.emulatorFlags.returnCIA		= true;
 			this.emulatorFlags.offline			= false;
+			this.emulatorFlags.sidV5			= true;
 			break;
 
 		case "usplayfp":
@@ -344,6 +350,7 @@ function SIDPlayer(emulator) {
 			this.emulatorFlags.slowLoading		= false;
 			this.emulatorFlags.returnCIA		= true;
 			this.emulatorFlags.offline			= false;
+			this.emulatorFlags.sidV5			= true;
 			break;
 
 		case "youtube":
@@ -418,6 +425,7 @@ function SIDPlayer(emulator) {
 			this.emulatorFlags.slowLoading		= true;
 			this.emulatorFlags.returnCIA		= false;
 			this.emulatorFlags.offline			= false;
+			this.emulatorFlags.sidV5			= true;
 			break;
 
 		case "download":
@@ -439,6 +447,7 @@ function SIDPlayer(emulator) {
 			this.emulatorFlags.slowLoading		= false;
 			this.emulatorFlags.returnCIA		= false;
 			this.emulatorFlags.offline			= true;
+			this.emulatorFlags.sidV5			= true;
 			break;
 
 		case "silence":
@@ -460,6 +469,7 @@ function SIDPlayer(emulator) {
 			this.emulatorFlags.slowLoading		= false;
 			this.emulatorFlags.returnCIA		= false;
 			this.emulatorFlags.offline			= true;		// Disables most control buttons
+			this.emulatorFlags.sidV5			= true;
 			break;
 
 		default:
@@ -551,7 +561,7 @@ SIDPlayer.prototype = {
 			var bytes = new Uint8Array(buffer);
 			var view = new DataView(buffer);
 
-			if (bytes.length < 0x16)
+			if (bytes.length < 0x76)
 				throw new Error("File is too small to contain a SID header.");
 
 			var format = String.fromCharCode(
@@ -564,16 +574,65 @@ SIDPlayer.prototype = {
 			if (format !== "PSID" && format !== "RSID")
 				throw new Error("File is not a PSID or RSID.");
 
+			var version = view.getUint16(0x04, false);
+
+			if (version >= 2 && bytes.length < 0x7C)
+				throw new Error("Incomplete extended SID header.");
+
+			var flags = version >= 2 ? view.getUint16(0x76, false) : 0;
+
+			var sidCount = 1,
+				sidAddressConfig = 0,
+				sidAddressStart = 0,
+				panningLayout = 0,
+				panningMode = 0,
+				fmopl = 0,
+				embeddedLengths = false;
+
+			function validSIDAddress(address) {
+				return !(address & 1) &&
+					((address >= 0x42 && address <= 0x7E) ||
+					(address >= 0xE0 && address <= 0xFE));
+			}
+
+			if (version === 5) {
+				sidCount = Math.max(1, bytes[0x7A] & 0x0F);
+				sidAddressConfig = bytes[0x7A] >> 4;
+				sidAddressStart = bytes[0x7B];
+				panningLayout = (flags >> 6) & 3;
+				panningMode = (flags >> 8) & 3;
+				embeddedLengths = !!(flags & 0x0400);
+				fmopl = (flags >> 11) & 1;
+			} else if (version === 3 || version === 4) {
+				if (validSIDAddress(bytes[0x7A]))
+					sidCount++;
+
+				if (version === 4 &&
+					validSIDAddress(bytes[0x7B]) &&
+					bytes[0x7B] !== bytes[0x7A])
+					sidCount++;
+			}
+
 			return {
-				format:			format,
-				version:		view.getUint16(0x04, false),
-				dataOffset:		view.getUint16(0x06, false),
-				loadAddress:	view.getUint16(0x08, false),
-				initAddress:	view.getUint16(0x0A, false),
-				playAddress:	view.getUint16(0x0C, false),
-				songs:			view.getUint16(0x0E, false),
-				startSong:		view.getUint16(0x10, false),
-				speed:			view.getUint32(0x12, false)
+				format:             format,
+				version:            version,
+				dataOffset:         view.getUint16(0x06, false),
+				loadAddress:        view.getUint16(0x08, false),
+				initAddress:        view.getUint16(0x0A, false),
+				playAddress:        view.getUint16(0x0C, false),
+				songs:              view.getUint16(0x0E, false),
+				startSong:          view.getUint16(0x10, false),
+				speed:              view.getUint32(0x12, false),
+
+				// Extended SID header information
+				flags:              flags,
+				sidCount:           sidCount,
+				sidAddressConfig:   sidAddressConfig,
+				sidAddressStart:    sidAddressStart,
+				panningLayout:      panningLayout,
+				panningMode:        panningMode,
+				fmopl:              fmopl,
+				embeddedLengths:    embeddedLengths
 			};
 		},
 
@@ -1580,6 +1639,13 @@ SIDPlayer.prototype = {
 							result.songAuthor		= data.info.author;
 							result.songName			= data.info.name;
 							result.songReleased		= data.info.released;
+							/*result.flags            = data.info.flags;
+							result.sidCount         = data.info.sidcount;
+							result.sidAddressConfig = data.info.sidaddressconfig;
+							result.sidAddressStart  = data.info.sidaddressstart;
+							result.panningLayout    = data.info.panninglayout;
+							result.panningMode      = data.info.panningmode;
+							result.fmopl            = data.info.fmopl;*/
 						}
 					}
 				});
@@ -2411,7 +2477,7 @@ SIDPlayer.prototype = {
 	 * @return {*}					Byte value of the register, or FALSE
 	 */
 	readRegister: function(register, chip) {
-		if (register < 0xD400 && register > 0xD41C) return false;
+		if (register < 0xD400 || register > 0xD41C) return false;
 		register -= 0xD400;
 		if (typeof chip === "undefined") chip = 0; else chip -= 1;
 		switch (this.emulator) {

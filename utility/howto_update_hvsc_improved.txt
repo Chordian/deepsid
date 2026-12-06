@@ -168,7 +168,7 @@ LOCALHOST: SID info
   8. Run the following:
 
        UPDATE files
-       INNER JOIN files_import on files_import.collection_path = files.collection_path
+       INNER JOIN files_import ON files_import.collection_path = files.collection_path
        SET files.type = files_import.type,
            files.version = files_import.version,
            files.player_type = files_import.player_type,
@@ -185,7 +185,14 @@ LOCALHOST: SID info
            files.name = files_import.name,
            files.author = files_import.author,
            files.released = files_import.released,
-           files.hash = files_import.hash
+           files.hash = files_import.hash,
+           files.flags = files_import.flags,
+           files.sid_count = files_import.sid_count,
+           files.sid_address_config = files_import.sid_address_config,
+           files.sid_address_start = files_import.sid_address_start,
+           files.panning_layout = files_import.panning_layout,
+           files.panning_mode = files_import.panning_mode,
+           files.fmopl = files_import.fmopl;
 
   9. Enter the 'files_import' table and click 'Operations'.
  10. Truncate the table.

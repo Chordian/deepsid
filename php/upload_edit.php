@@ -20,6 +20,9 @@ if (!isset($_SERVER['HTTP_X_REQUESTED_WITH']) || $_SERVER['HTTP_X_REQUESTED_WITH
 if (!$account->checkLogin())
 	die(json_encode(array('status' => 'error', 'message' => 'You must be logged in to edit SID files.')));
 
+if (!isset($_GET['fullname']))
+    die(json_encode(array('status' => 'error', 'message' => 'You must specify \'fullname\' as a GET variable.')));
+
 if (session_status() === PHP_SESSION_ACTIVE)
     session_write_close();
 
@@ -68,6 +71,13 @@ try {
 		'playercompat'	=> $general->player_compat,
 		'clockspeed'	=> $general->clock_speed,
 		'sidmodel'		=> $general->sid_model,
+			'flags'            => (int)$general->flags,
+			'sidcount'         => (int)$general->sid_count,
+			'sidaddressconfig' => (int)$general->sid_address_config,
+			'sidaddressstart'  => (int)$general->sid_address_start,
+			'panninglayout'    => (int)$general->panning_layout,
+			'panningmode'      => (int)$general->panning_mode,
+			'fmopl'            => (int)$general->fmopl,		
 		'dataoffset'	=> $general->data_offset,
 		'datasize'		=> $general->data_size,
 		'loadaddr'		=> $general->load_addr,

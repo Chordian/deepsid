@@ -40,6 +40,14 @@ if (substr($_GET['fullname'], -4) == '.mus') {
 	$info['author']			= '';
 	$info['released']		= '';
 	$info['stil']			= $stil;
+	// Default SID v5 configuration for MUS files
+	$info['flags']            = 0;
+	$info['sidcount']         = 1;
+	$info['sidaddressconfig'] = 0;
+	$info['sidaddressstart']  = 0;
+	$info['panninglayout']    = 0;
+	$info['panningmode']      = 0;
+	$info['fmopl']            = 0;	
 
 } else {
 
@@ -66,6 +74,14 @@ if (substr($_GET['fullname'], -4) == '.mus') {
 			$info['playercompat']	= $row->player_compat;	// C64 compatible				PlaySID		(typically for BASIC tunes)
 			$info['clockspeed']		= $row->clock_speed;	// PAL 50Hz						NTSC 60Hz, PAL / NTSC, Unknown
 			$info['sidmodel']		= $row->sid_model;		// MOS6581						MOS8580, MOS6581 / MOS858, Unknown
+				// Extended SID v5 header information
+				$info['flags']            = (int)$row->flags;
+				$info['sidcount']         = (int)$row->sid_count;
+				$info['sidaddressconfig'] = (int)$row->sid_address_config;
+				$info['sidaddressstart']  = (int)$row->sid_address_start;
+				$info['panninglayout']    = (int)$row->panning_layout;
+				$info['panningmode']      = (int)$row->panning_mode;
+				$info['fmopl']            = (int)$row->fmopl;			
 			$info['dataoffset']		= $row->data_offset;	// 124							0
 			$info['datasize']		= $row->data_size;		// 4557
 			$info['loadaddr']		= $row->load_addr;		// 57344
@@ -81,7 +97,8 @@ if (substr($_GET['fullname'], -4) == '.mus') {
 		}
 
 		// Always default to 6581 if not specifically 8580
-		if ($info['sidmodel'] != 'MOS8580') $info['sidmodel'] = 'MOS6581';
+		if (isset($info['sidmodel']) && $info['sidmodel'] != 'MOS8580')
+			$info['sidmodel'] = 'MOS6581';
 
 	} catch(PDOException $e) {
 		$account->logActivityError(basename(__FILE__), $e->getMessage());

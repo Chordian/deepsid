@@ -213,64 +213,73 @@ var main = {
 	 */
 	disableIncompatibleRows: function() {
 		// The 'YouTube' handler has its own checks in 'music.php'
-		if (SID.emulator == "youtube") return;
-		
+		if (SID.emulator === "youtube") return;
+
+		var emulator = SID.emulator;
+		var isASID = emulator === "asid" ||
+			(emulator === "usplayer" &&
+			typeof usplayerAsidActive === "function" &&
+			usplayerAsidActive());
+
 		$("#songs table").children().each(function() {
 			var $tr = $(this);
-			var isSIDFile = $tr.find("td.sid").length;
-			// Skip spacers, dividers, messages and files for the general incompatibility field (folders only)
-			if (!$tr.find(".spacer").length && !$tr.find(".divider").length && !$tr.find(".message").length && !isSIDFile) {
-				$tr.removeClass("disabled");
-				var $span = $tr.find(".name");
-				if ($span.is("[data-incompat]") && ($span.attr("data-incompat").indexOf(SID.emulator) !== -1 ||
-				($span.attr("data-incompat").indexOf("mobile") !== -1 && main.isMobile)))
-					$tr.addClass("disabled");
-			} else if (isSIDFile && $tr.find(".name").attr("data-name").indexOf("BASIC.sid") !== -1) {
-				// These emulators can't do tunes made in BASIC
-				SID.emulator == "legacy" || SID.emulator == "hermit" || SID.emulator == "webusb" || SID.emulator == "asid"
-					? $tr.addClass("disabled")
-					: $tr.removeClass("disabled");
-			/*} else if (isSIDFile && (SID.emulator == "websid" || SID.emulator == "legacy") &&
-				($tr.find(".name").attr("data-name").indexOf("Comaland_tune_3.sid") !== -1 ||
-				$tr.find(".name").attr("data-name").indexOf("Fantasmolytic_tune_2.sid") !== -1)) {
+
+			// Skip spacers, dividers and messages
+			if ($tr.find(".spacer, .divider, .message").length)
+				return;
+
+			var $name = $tr.find(".name");
+			var isSIDFile = $tr.find("td.sid").length > 0;
+			var disabled = false;
+
+			if (!isSIDFile) {
+				// General folder incompatibility
+				var incompat = $name.attr("data-incompat") || "";
+
+				if (incompat.includes(emulator) ||
+					(incompat.includes("mobile") && main.isMobile))
+					disabled = true;
+
+			} else {
+				var filename = $name.attr("data-name") || "";
+				var type = $name.attr("data-type");
+				var version = $name.attr("data-version");
+				var isMUSFile = filename.includes(".mus");
+
+				// BASIC tunes
+				if (filename.includes("BASIC.sid") &&
+					["legacy", "hermit", "webusb", "asid"].includes(emulator))
+					disabled = true;
+
+				// Special incompatibility (WebSid HQ now supports this)
 				// @todo Replace this with a proper incompatibility system later.
-				SID.emulator == "websid" || SID.emulator == "legacy"
-					? $tr.addClass("disabled")
-					: $tr.removeClass("disabled");*/
-			} else if (isSIDFile && SID.emulator == "legacy" &&
-				$tr.find(".name").attr("data-name").indexOf("Acid_Flashback.sid") !== -1) { // WebSid HQ now supports this
-				// @todo Replace this with a proper incompatibility system later.
-				SID.emulator == "websid" || SID.emulator == "legacy"
-					? $tr.addClass("disabled")
-					: $tr.removeClass("disabled");
-			} else if (isSIDFile && $tr.find(".tag-digi").length &&
-				(SID.emulator == "asid" ||
-				(SID.emulator == "usplayer" && typeof usplayerAsidActive === "function" && usplayerAsidActive()))) {
-				// ASID hands register writes to a receiver that owns its own chips,
-				// and a digi tune is sample data pushed through $d418 far faster
-				// than the protocol can carry, so it arrives as noise or as nothing.
-				// Covers jsSID's own ASID handler and USBSID-Player in ASID mode.
-				//
-				// The row's own markup is the test: the tags line already carries a
-				// 'tag-digi' div when the tune is tagged for digi, so there is no
-				// data to plumb through. 'tag-subdigi' (8bit, PWM, and so on) is a
-				// separate class and is deliberately not matched, so only the plain
-				// Digi badge disables a row.
-				$tr.addClass("disabled");
-			} else if (isSIDFile && ($tr.find(".name").attr("data-type") === "RSID" || $tr.find(".name").attr("data-name").indexOf(".mus") !== -1)) {
-				// Hermit's emulator and ASID can't do neither any RSID tunes nor any MUS files.
-				// USBSID-Player plays RSID tunes, being a real machine, but not MUS files.
-				var isMUSFile = $tr.find(".name").attr("data-name").indexOf(".mus") !== -1;
-				SID.emulator == "hermit" || SID.emulator == "webusb" || SID.emulator == "asid" ||
-				((SID.emulator == "usplayer" || SID.emulator == "usplayfp") && isMUSFile)
-					? $tr.addClass("disabled")
-					: $tr.removeClass("disabled");
-			} else if (isSIDFile && $tr.find(".name").attr("data-name").indexOf(".mus") !== -1) {
-				// JSIDPlay2 emulators can't do MUS files
-				SID.emulator == "jsidplay2"
-					? $tr.addClass("disabled")
-					: $tr.removeClass("disabled");
+				if (emulator === "legacy" &&
+					filename.includes("Acid_Flashback.sid"))
+					disabled = true;
+
+				// ASID cannot handle tunes tagged with the plain Digi badge
+				// (excluding 'tag-subdigi' badges such as 8bit and PWM)
+				if (isASID && $tr.find(".tag-digi").length)
+					disabled = true;
+
+				// RSID tunes
+				if (type === "RSID" &&
+					["hermit", "webusb", "asid"].includes(emulator))
+					disabled = true;
+
+				// MUS files
+				if (isMUSFile &&
+					["hermit", "webusb", "asid", "usplayer",
+					"usplayfp", "jsidplay2"].includes(emulator))
+					disabled = true;
+
+				// SID v5 files
+				if (version === "5.0" && !SID.emulatorFlags.sidV5)
+					disabled = true;
 			}
+
+			// Apply the combined result, clearing any previous state
+			$tr.toggleClass("disabled", disabled);
 		});
 	},
 
@@ -1672,32 +1681,40 @@ main.bindEvents = function() {
 							'<tr>'+
 								'<td class="sid temp unselectable"><div class="block-wrap"><div class="block">'+(file.subtunes > 1 ? '<div class="subtunes">'+file.subtunes+'</div>' : '')+
 								'<div class="entry name file" data-name="'+encodeURIComponent(file.filename)+'" data-type="'+file.type+'">'+browser.adaptBrowserName(file.filename.replace(/^\_/, ''))+'</div></div></div><br />'+
-								'<span class="info">'+year+' in file format '+file.type+' v'+file.version+'</span></td>'+
+								'<span class="info">'+year+' in file format '+file.type+' '+
+    								(file.version === "v4E" ? "v4E (WebSid only)" : "v"+file.version)+'</span></td>'+
 								'<td></td>'+
 							'</tr>';
 
 						browser.songs.push({
-							filename:		file.filename,
-							substname:		"",
-							fullname:		"temp/test/" + file.filename,
-							player: 		file.player,
-							tags:			"",
-							length: 		file.lengths,
-							type:			file.type,
-							version:		file.version,
-							clockspeed:		"(Skipped)",
-							sidmodel:		"(Skipped)",
-							subtunes:		file.subtunes,
-							startsubtune:	file.startsubtune == 0 ? 0 : file.startsubtune - 1,
-							size:			file.datasize,
-							address:		file.loadaddr,
-							init:			file.initaddr,
-							play:			file.playaddr,
-							released:		file.released,
-							stil:			file.stil,
-							rating:			file.rating,
-							hvsc:			"",
-							symid:			0,
+							filename:			file.filename,
+							substname:			"",
+							fullname:			"temp/test/" + file.filename,
+							player:				file.player,
+							tags:				"",
+							length:				file.lengths,
+							type:				file.type,
+							version:			file.version,
+							clockspeed:			file.clockspeed,
+							sidmodel:			file.sidmodel,
+							flags:				file.flags,
+							sidcount:			file.sidcount,
+							sidaddressconfig:	file.sidaddressconfig,
+							sidaddressstart:	file.sidaddressstart,
+							panninglayout:		file.panninglayout,
+							panningmode:		file.panningmode,
+							fmopl:				file.fmopl,
+							subtunes:			file.subtunes,
+							startsubtune:		file.startsubtune == 0 ? 0 : file.startsubtune - 1,
+							size:				file.datasize,
+							address:			file.loadaddr,
+							init:				file.initaddr,
+							play:				file.playaddr,
+							released:			file.released,
+							stil:				file.stil,
+							rating:				file.rating,
+							hvsc:				"",
+							symid:				0,
 						});
 					});
 					$("#songs table").empty().append(files);

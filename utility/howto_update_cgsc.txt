@@ -13,8 +13,8 @@ Local version:
   1. Rename the old "_Compute's Gazette SID Collection" in the music library root to e.g. "DELETE_ME".
   2. Download archive from web site. Copy it to the music library root folder and unpack to "here".
   3. Rename the "CGSC" folder to "_Compute's Gazette SID Collection" PLUS new version appended to it.
-  4. Try deleting the renamed folder from step 1, but be prepared for Windows 10 acting up. Sometimes
-     it takes forever to finish deleting it, at other times it's fast as if there's nothing to it.
+  4. Try deleting the renamed folder from step 1, but be prepared for Windows acting up. Sometimes it
+     takes forever to finish deleting it, at other times it's fast as if there's nothing to it.
 
 Online version:
 
@@ -91,6 +91,8 @@ SKIP
 You should be able to skip the "REPLACE TUNES OR WDS" section as these should not affect the "fullname"
 fields in the database, but you may want to check the section to see if this still holds water.
 
+However, I recommend adding the latest ### version to any updated tunes.
+
 DELETED FILES AND FOLDERS
 ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
 Go down to the "DELETE" section in the update text file.
@@ -125,7 +127,7 @@ Don't close "Whats_new_in_v###.txt" in Notepad++ just yet.
   1. In the LOCAL database tab, enter the "files" table in phpMyAdmin and click "Import".
   2. Click "Browse" and click the Notepad++ file.
   3. Change "Format" to "CSV".
-  4. Write "fullname,new" in the "Column names" edit box.
+  4. Write "collection_path,new" in the "Column names" edit box.
   5. Click "Go".
 
 Search for the version number in the "new" field in the "files" table to see if the new files were
@@ -143,8 +145,10 @@ Folders created for moving should already have been taken care of in the MOVE se
   4. If the folder doesn't exist, insert:
         fullname:       _Compute's Gazette SID Collection/[Folders (may be several up to end folder)]
                         (Remember to change any "\" to "/" instead.)
+	type:		SINGLE
         files:          (See below.)
         incompatible:   jssid asid
+	new:		[The ### version number]
      For the file count, go to the folder and do a "dir *.mus" in a command box for the folder and add the
      count here. While you're in the folder, it's important that you delete all "noise" files such as readme
      text files, all capital files without an extension, and whatever else you may find irrelevant. Only

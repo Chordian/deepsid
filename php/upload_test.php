@@ -4,65 +4,61 @@
  *
  * Accept uploading one or more SID files for testing in the JS emulators.
  * 
- * @uses		$_FILES[count]
+ * @uses        $_FILES[count]
  * 
- * @used-by		main.js
+ * @used-by     main.js
  */
 
 require_once("setup.php");
+require_once("lib/functions.sid_header.php");
 
 if (!isset($_SERVER['HTTP_X_REQUESTED_WITH']) || $_SERVER['HTTP_X_REQUESTED_WITH'] != 'XMLHttpRequest')
-	die("Direct access not permitted.");
+    die("Direct access not permitted.");
 
 $files_ext = array();
 
-foreach($_FILES as $sid) {
+foreach ($_FILES as $sid) {
 
-	if (!isset($sid['error']) || is_array($sid['error']))
-		die(json_encode(array('status' => 'error', 'message' => 'Invalid parameters.')));
-	else if ($sid['size'] > 1000000)
-		die(json_encode(array('status' => 'error', 'message' => 'File size limit exceeded.')));
+    if (!isset($sid['error']) || is_array($sid['error']))
+        die(json_encode(array('status' => 'error', 'message' => 'Invalid parameters.')));
 
-	$file = @file_get_contents($sid['tmp_name']);
-	if ($file[0x1] !== 'S' || $file[0x2] !== 'I' || $file[0x3] !== 'D')
-		die(json_encode(array('status' => 'error', 'message' => 'Invalid file format.')));
-	file_put_contents('../temp/test/'.$sid['name'], $file);
+    if ($sid['error'] !== UPLOAD_ERR_OK)
+        die(json_encode(array('status' => 'error', 'message' => 'File upload failed.')));
 
-	$byte = array_values(unpack('C*', $file));
+    if ($sid['size'] > 1000000)
+        die(json_encode(array('status' => 'error', 'message' => 'File size limit exceeded.')));
 
-	$name = $author = $released = '';
-	for($pos = 0x16; $pos <= 0x35; $pos++) {
-		$name .= $file[$pos] != "\u{0000}" ? utf8_decode($file[$pos]) : '';
-		$author .= $file[$pos + 0x20] != "\u{0000}" ? utf8_decode($file[$pos + 0x20]) : '';
-		$released .= $file[$pos + 0x40] != "\u{0000}" ? utf8_decode($file[$pos + 0x40]) : '';
-	}
+    $file = @file_get_contents($sid['tmp_name']);
 
-	$subtunes = $byte[0xE] * 256 + $byte[0xF];
-	$load_addr = $byte[0x8] * 256 + $byte[0x9];
-	$data_offset = $byte[0x6] * 256 + $byte[0x7];
-	$version = $byte[0x5] * 1 == 0x4E ? '4E (WebSid only)' : $byte[0x5].'.'.$byte[0x4];
+    if ($file === false)
+        die(json_encode(array('status' => 'error', 'message' => 'Could not read SID file.')));
 
-	array_push($files_ext, array(
-		'filename'		=> $sid['name'],
-		'player'		=> 'an undetermined player',
-		'lengths'		=> rtrim(str_repeat('20:00 ', $subtunes)),
-		'type'			=> $file[0].'SID',
-		'version'		=> $version,
-		'datasize'		=> strlen($file) - $data_offset,
-		'loadaddr'		=> $load_addr ? $load_addr : $byte[$data_offset + 1] * 256 + $byte[$data_offset],
-		'initaddr'		=> $byte[0xA] * 256 + $byte[0xB],
-		'playaddr'		=> $byte[0xC] * 256 + $byte[0xD],
-		'subtunes'		=> $subtunes,
-		'startsubtune'	=> $byte[0x10] * 256 + $byte[0x11],
-		'name'			=> $name,
-		'author'		=> $author,
-		'released'		=> $released,
-		'stil'			=> '<i>This is a temporary SID file for emulator testing.</i>',
-	));
+    // Parse the SID file header
+    try {
+        $info = parseSIDHeader($file);
+    } catch (InvalidArgumentException $e) {
+        die(json_encode(array('status' => 'error', 'message' => $e->getMessage())));
+    }
+
+    $info['filename'] = basename($sid['name']);
+    $info['player'] = 'an undetermined player';
+
+    // Default song lengths if none are embedded in the SID file
+    if ($info['lengths'] === null)
+        $info['lengths'] = rtrim(str_repeat('20:00 ', $info['subtunes']));
+
+    $info['stil'] = '<i>This is a temporary SID file for emulator testing.</i>';
+    $info['rating'] = 0;
+
+    // Save the temporary SID file
+    if (file_put_contents('../temp/test/'.$info['filename'], $file) !== strlen($file))
+        die(json_encode(array('status' => 'error', 'message' => 'Could not save the temporary SID file.')));
+
+    $files_ext[] = $info;
 }
 
 echo json_encode(array(
-	'status'	=> 'ok',
-	'files'		=> $files_ext
+    'status' => 'ok',
+    'files'  => $files_ext
 ));
 ?>

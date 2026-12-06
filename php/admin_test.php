@@ -49,6 +49,18 @@ $html = '
 				<li><a href="'.$base_url.'?file=/MUSICIANS/S/Sonic_Graffiti/Hayes_Ben/Greed_Monster.sid&tab=gb64">'.$home.'/MUSICIANS/S/Sonic_Graffiti/Hayes_Ben/Greed_Monster.sid</a></li>
 			</ul>
 
+		<h4>Tons of entries in GB64 list</h4>
+			<ul>
+				<li><a href="'.$base_url.'?file=/GAMES/G-L/Lode_Runner.sid&tab=gb64">'.$home.'/GAMES/G-L/Lode_Runner.sid</a></li>
+				<li><a href="'.$base_url.'?file=/GAMES/S-Z/Wheel_of_Fortune.sid&tab=gb64">'.$home.'/GAMES/S-Z/Wheel_of_Fortune.sid</a></li>
+			</ul>
+
+		<h4>Tons of screenshots for a GB64 entry</h4>
+			<ul>
+				<li><a href="'.$base_url.'?file=/GAMES/M-R/Pacos_Pete.sid&tab=gb64">'.$home.'/GAMES/M-R/Pacos_Pete.sid</a></li>
+				<li><a href="'.$base_url.'?file=/GAMES/S-Z/Summer_Games.sid&tab=gb64">'.$home.'/GAMES/S-Z/Summer_Games.sid</a></li>
+			</ul>
+
 		<h4>Long group names in group box</h4>
 			<ul>
 				<li><a href="'.$base_url.'?file=/MUSICIANS/L/Luca/">'.$home.'/MUSICIANS/L/Luca/</a></li>

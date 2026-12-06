@@ -1621,7 +1621,7 @@
 							<a href="http://www.remix64.com/" target="_blank">Remix64</a> is a portal to the unified world
 								of Commodore 64 and Amiga music remixing, containing news, reviews, charts and chat. Remixes
 								can be uploaded and rated here. It's maintained by Markus Klein, also known as
-								<a href="//deepsid.chordian.net/?file=/MUSICIANS/L/LMan/">LMan</a>.
+								<a href="//deepsid.chordian.net/?file=/MUSICIANS/L/LMan/">LMania</a>.
 						</p>
 						<br />
 						<p>
@@ -1985,13 +1985,13 @@
 							<a href="https://www.hvsc.c64.org/" target="_top">https://www.hvsc.c64.org/</a>
 						</p>
 						<p>
-							Compute's Gazette SID Collection #147<br />
+							Compute's Gazette SID Collection #148<br />
 							<a href="http://www.c64music.co.uk/" target="_top">http://www.c64music.co.uk/</a>
 						</p>
 
 						<h3>Remixes of SID tunes</h3>
 						<p>
-							Remix64 API by Markus Klein (<a href="https://markus-klein-artwork.de/music/" target="_top">LMan</a>)<br />
+							Remix64 API by Markus Klein (<a href="https://markus-klein-artwork.de/music/" target="_top">LMania</a>)<br />
 							<a href="https://www.remix64.com/" target="_top">https://www.remix64.com/</a>
 						</p>
 						<p>
@@ -2162,6 +2162,22 @@
 
 					<div id="topic-changes" class="topic" style="display:none;">
 						<h2>Changes</h2>
+
+						<h3>December 6, 2026</h3>
+						<ul>
+							<li>DeepSID now supports the new SID v5 format. Currently, only the following SID handlers support this format: reSIDfp, ASID (MIDI), and USBSID-Player. JSIDPlay2 will also soon support it.
+								<ul>
+									<li>SID v5 files can be uploaded both to the 'SID Happens' folder and for temporary testing. Any embedded song lengths will be added automatically.</li>
+									<li>SID v5 files included in the next HVSC update should be parsed and added correctly.</li>
+									<li>SID v5 files are disabled when using a SID handler that does not support the new format.</li>
+								</ul>
+							</li>
+						</ul>						
+
+						<h3>November 22, 2026</h3>
+						<ul>
+							<li>DeepSID's copy of Compute's Gazette SID Collection has now been upgraded to version 1.48.</li>
+						</ul>
 
 						<h3>November 21, 2026</h3>
 						<ul>

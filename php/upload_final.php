@@ -28,6 +28,7 @@
  */
 
 require_once("lib/class.account.php"); // Includes setup
+require_once("lib/functions.sid_header.php");
 
 if (!isset($_SERVER['HTTP_X_REQUESTED_WITH']) || $_SERVER['HTTP_X_REQUESTED_WITH'] != 'XMLHttpRequest')
 	die("Direct access not permitted.");
@@ -112,8 +113,25 @@ try {
 
 		// UPLOAD
 
+		// Read the temporary SID file and obtain its header information
+		$temp_file = '../temp/upload/'.basename($info['filename']);
+		$file = @file_get_contents($temp_file);
+
+		if ($file === false)
+			die(json_encode(array('status' => 'error', 'message' => 'Could not read the temporary SID file.')));
+
+		try {
+			$header = parseSIDHeader($file);
+		} catch (InvalidArgumentException $e) {
+			die(json_encode(array('status' => 'error', 'message' => $e->getMessage())));
+		}
+
+		if ($header['datasize'] > 65535 || $header['dataoffset'] > 65535)
+			die(json_encode(array('status' => 'error', 'message' => 'SID data size or offset exceeds the supported range.')));
+
 		// Move the new SID file to the proper location
-		rename('../temp/upload/'.$info['filename'], ROOT_HVSC.'/'.$path.$info['newname']);
+		if (!rename($temp_file, ROOT_HVSC.'/'.$path.$info['newname']))
+			die(json_encode(array('status' => 'error', 'message' => 'Could not move the SID file.')));
 
 		// Add a new general database row for the new SID file
 		$insert = $db->prepare('INSERT INTO files(
@@ -126,6 +144,13 @@ try {
 				player_compat,
 				clock_speed,
 				sid_model,
+					flags,
+					sid_count,
+					sid_address_config,
+					sid_address_start,
+					panning_layout,
+					panning_mode,
+					fmopl,				
 				data_offset,
 				data_size,
 				load_addr,
@@ -145,10 +170,17 @@ try {
 				:lengths,
 				:type,
 				:version,
-				"Normal built-in",
+				:player_type,
 				:player_compat,
 				:clock_speed,
 				:sid_model,
+					:flags,
+					:sid_count,
+					:sid_address_config,
+					:sid_address_start,
+					:panning_layout,
+					:panning_mode,
+					:fmopl,				
 				:data_offset,
 				:data_size,
 				:load_addr,
@@ -165,27 +197,39 @@ try {
 			)');
 
 		$insert->execute(array(			// No "_" in these
-				':collection_path'	=> $path.$info['newname'],			// Renamed by upload wizard
-				':player'			=> $info['player'],					// Modified by upload wizard
-				':lengths'			=> $info['lengths'],				// Modified by upload wizard
-				':type'				=> $info['type'],
-				':version'			=> $info['version'],
-				':player_compat'	=> $info['playercompat'],
-				':clock_speed'		=> $info['clockspeed'],
-				':sid_model'		=> $info['sidmodel'],
-				':data_offset'		=> $info['dataoffset'],
-				':data_size'		=> $info['datasize'],
-				':load_addr'		=> $info['loadaddr'],
-				':init_addr'		=> $info['initaddr'],
-				':play_addr'		=> $info['playaddr'],
-				':subtunes'			=> $info['subtunes'],
-				':start_subtune'	=> $info['startsubtune'],
-				':name'				=> $info['name'],
-				':author'			=> $info['author'],					// Modified by upload wizard
-				':released'			=> $info['released'],				// Modified by upload wizard
-				':stil'				=> $info['stil'],					// Created by upload wizard
-				':csdb_id'			=> $info['csdbid']					// Created by upload wizard
-			));
+			':collection_path'    => $path.$info['newname'],
+
+			// Information obtained directly from the SID file header
+			':type'               => $header['type'],
+			':version'            => $header['version'],
+			':player_type'        => $header['playertype'],
+			':player_compat'      => $header['playercompat'],
+			':clock_speed'        => $header['clockspeed'],
+			':sid_model'          => $header['sidmodel'],
+			':flags'              => $header['flags'],
+			':sid_count'          => $header['sidcount'],
+			':sid_address_config' => $header['sidaddressconfig'],
+			':sid_address_start'  => $header['sidaddressstart'],
+			':panning_layout'     => $header['panninglayout'],
+			':panning_mode'       => $header['panningmode'],
+			':fmopl'              => $header['fmopl'],
+			':data_offset'        => $header['dataoffset'],
+			':data_size'          => $header['datasize'],
+			':load_addr'          => $header['loadaddr'],
+			':init_addr'          => $header['initaddr'],
+			':play_addr'          => $header['playaddr'],
+			':subtunes'           => $header['subtunes'],
+			':start_subtune'      => $header['startsubtune'],
+			':name'               => $header['name'],
+
+			// Information created or modified by the upload wizard
+			':player'             => $info['player'],
+			':lengths'            => $info['lengths'],
+			':author'             => $info['author'],
+			':released'           => $info['released'],
+			':stil'               => $info['stil'],
+			':csdb_id'            => $info['csdbid']
+		));
 
 		$files_id = $db->lastInsertId();
 
