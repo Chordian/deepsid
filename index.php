@@ -2166,6 +2166,7 @@
 						<h3>December 12, 2026</h3>
 						<ul>
 							<li>The drop-down menu in the folder root now includes a "None" option for hiding all playlists.</li>
+							<li>A confirmation dialog box is now shown when you try to delete one of your playlists.</li>
 						</ul>
 
 						<h3>December 6, 2026</h3>

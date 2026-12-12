@@ -8,9 +8,6 @@ ToDo
 
 TO BE DONE
 ¯¯¯¯¯¯¯¯¯¯
-- The delete playlist context menu option needs a confirmation dialog. One of my own playlists
-  vanished because I fumbled a click. ><
-
 - See if the FIRST wizard step for presenting SID info needs updating. It could show a little bit
   more info that the SID v5 file format can offer, for example that song lengths are either N/A
   or embedded. Consider only showing the new info if it detects this is a SID v5 file.

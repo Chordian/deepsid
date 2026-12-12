@@ -4079,13 +4079,23 @@ Browser.prototype = {
 				break;
 			case "symlist-delete":
 				// Delete the symlist and all of its entries
-				$.post("php/symlist_delete.php", {
-					symlist:	this.contextSID
-				}, function(data) {
-					this.validateData(data, function() {
-						main.browserMessage("Deleted the '"+this.contextSID.substr(1)+"' playlist");
-						this.getFolder();
-					});
+				$("#file-name-delete").empty().append('<b>'+this.contextSID.substr(1)+'</b>');
+				// Show a dialog confirmation box first
+				main.customDialog({
+					id: '#dialog-delete-file',
+					text: '<h3>Delete a playlist</h3>'+
+						'<p>Are you sure you want to delete this playlist?</p>',
+					width: 500,
+					height: 196,
+				}, function() {
+					$.post("php/symlist_delete.php", {
+						symlist:	this.contextSID
+					}, function(data) {
+						this.validateData(data, function() {
+							main.browserMessage("Deleted the '"+this.contextSID.substr(1)+"' playlist");
+							this.getFolder();
+						});
+					}.bind(this));
 				}.bind(this));
 				break;
 			case "symlist-publish":
