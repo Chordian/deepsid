@@ -2163,6 +2163,11 @@
 					<div id="topic-changes" class="topic" style="display:none;">
 						<h2>Changes</h2>
 
+						<h3>December 12, 2026</h3>
+						<ul>
+							<li>The drop-down menu in the folder root now includes a "None" option for hiding all playlists.</li>
+						</ul>
+
 						<h3>December 6, 2026</h3>
 						<ul>
 							<li>DeepSID now supports the new SID v5 format. Currently, only the following SID handlers support this format: reSIDfp, ASID (MIDI), and USBSID-Player. JSIDPlay2 will also soon support it.
@@ -2172,6 +2177,8 @@
 									<li>SID v5 files are disabled when using a SID handler that does not support the new format.</li>
 								</ul>
 							</li>
+							<li>Upgraded USBSID-Player with various fixes and improvements.</li>
+							<li>Extended the REST API to provide the additional metadata introduced with the SID v5 format.</li>
 						</ul>						
 
 						<h3>November 22, 2026</h3>

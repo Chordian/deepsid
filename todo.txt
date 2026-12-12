@@ -8,69 +8,37 @@ ToDo
 
 TO BE DONE
 ¯¯¯¯¯¯¯¯¯¯
-- New PR #58 from LouD.
-
-- In root, add to drop-down box: "None" - shows collections only, no playlists at all.
-
 - The delete playlist context menu option needs a confirmation dialog. One of my own playlists
   vanished because I fumbled a click. ><
 
 - See if the FIRST wizard step for presenting SID info needs updating. It could show a little bit
-  more info that the SID v5 file format can offer, for example that song lengths are embedded.
+  more info that the SID v5 file format can offer, for example that song lengths are either N/A
+  or embedded. Consider only showing the new info if it detects this is a SID v5 file.
 
 - The piano view should check the new 'sid_count' column in the 'files' table instead of the old
   filename suffix method (e.g. "..._2SID.sid", etc.) which never worked well because of how users
   sometimes forget to add that suffix when uploading new tunes.
 
-- Consider making the length cap of tags a little longer. Then expand: "Virgin Mastertr."
+- While making use of the 'sid_count' column, also consider shifting the piano and graph views
+  into 3SID mode for 4SID and above. It's not perfect, but better than just using 1SID mode.
 
 - Folder 'Test Files' and subfolder 'SID v5' have been created; only for administrators. Populate
   it with the HVSC SID v5 test folders. BUG: You can currently search for it. Prevent that. For
   now this is LOCALHOST only.
-
-- Make sure the REST API (and the example calls in 'Help') support the new 'files' columns.
 
 - Create a small one-off utility script for populating the new 'files' columns for SH and ESTC.
 
 - BUG: If you use keys up/down to try to enter disabled SID rows, DeepSID freezes further
   navigation. Make it skip past, or stop if the top/bottom rows are all disabled.
 
-- A W A I T : Rewrite 'howto_update_gb64.txt' when the next GameBase64 update v20 arrives. See
+- BUG: When a SID row is disabled, the box border color for secondary player labels is unaffected.
+  It should be dimmed like the rest of the graphics in the row.
+
+- Try to find an older (but still recent) database table backup of playlists and see if you can
+  extract and import data for the playlist with interesting sounds that you accidentally deleted.
+
+- A W A I T : Rewrite 'howto_update_gb64.txt' when/if the next GameBase64 update v20 arrives. See
   the .txt file for a few preliminary things to test.
-
-
-SID VERSION 5
-¯¯¯¯¯¯¯¯¯¯¯¯¯
-- Columns added: LOCALHOST = Yes; ONLINE = Yes
-
-    Changes to 'files' table:
-
-      - Existing columns that need no changes:
-
-      - Column 'lengths' already exists for song lengths with subtune details
-      - Column 'version' should be set to 5.0 for the new format
-      - Column 'name' is already 128 chars long; plenty of space for v5 format
-      - Column 'author' is already 128 chars long; plenty of space for v5 format
-      - Column 'released' is already 128 chars long; plenty of space for v5 format
-
-      - New columns to be added:
-
-        ALTER TABLE files
-          ADD COLUMN flags SMALLINT UNSIGNED NOT NULL DEFAULT 0,
-          ADD COLUMN sid_count TINYINT UNSIGNED NOT NULL DEFAULT 1,
-          ADD COLUMN sid_address_config TINYINT UNSIGNED NOT NULL DEFAULT 0,
-          ADD COLUMN sid_address_start TINYINT UNSIGNED NOT NULL DEFAULT 0,
-          ADD COLUMN panning_layout TINYINT UNSIGNED NOT NULL DEFAULT 0,
-          ADD COLUMN panning_mode TINYINT UNSIGNED NOT NULL DEFAULT 0,
-          ADD COLUMN fmopl TINYINT UNSIGNED NOT NULL DEFAULT 0;
-
-          flags               = $0000 to $0fff
-          sid_count           = 1 to 15 - might be better to read than looking at filename
-          sid_address_config  = address-generation configuration 0 to 6
-          sid_address_start   = raw starting-address byte (0, $42–$7E, $E0–$FE)
-          panning_layout      = 0–3: Standard, L/C/R, Center First, Fully Centered
-          panning_mode        = 0–3: Direct, Reverse, Group, Spread
-          fmopl               = boolean indicating that FM OPL is required
 
 
 REALLY CONSIDER THIS
@@ -85,7 +53,8 @@ REALLY CONSIDER THIS
 - CSDb Music Competitions: Add a flag icon after countries in the browser SID list itself.
 - The player text lines by the Chartist bars could be filter links.
 - Consider moving the array in 'countries.php' to a table in the database instead.
-- Convert YouTube links in comments to a real YouTube video.
+- Convert a YouTube link in a comment to a real YouTube video.
+- Consider making the length cap of tags a little longer. Then expand: "Virgin Mastertr."
 
 
 MAYBE CONSIDER THIS

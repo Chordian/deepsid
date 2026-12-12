@@ -53,6 +53,7 @@ $html = '
 			<ul>
 				<li><a href="'.$base_url.'?file=/GAMES/G-L/Lode_Runner.sid&tab=gb64">'.$home.'/GAMES/G-L/Lode_Runner.sid</a></li>
 				<li><a href="'.$base_url.'?file=/GAMES/S-Z/Wheel_of_Fortune.sid&tab=gb64">'.$home.'/GAMES/S-Z/Wheel_of_Fortune.sid</a></li>
+				<li><a href="'.$base_url.'?file=/MUSICIANS/H/Huelsbeck_Chris/Great_Giana_Sisters.sid&tab=gb64">'.$home.'/MUSICIANS/H/Huelsbeck_Chris/Great_Giana_Sisters.sid</a></li>
 			</ul>
 
 		<h4>Tons of screenshots for a GB64 entry</h4>

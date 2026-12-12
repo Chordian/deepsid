@@ -95,6 +95,13 @@ try {
 				$response['updated'] 			= $row->updated;
 				$response['csdb_type'] 			= $row->csdb_type;
 				$response['csdb_id'] 			= $row->csdb_id;
+				$response['flags'] 				= $row->flags;
+				$response['sid_count'] 			= $row->sid_count;
+				$response['sid_address_config'] = $row->sid_address_config;
+				$response['sid_address_start']	= $row->sid_address_start;
+				$response['panning_layout']		= $row->panning_layout;
+				$response['panning_mode']		= $row->panning_mode;
+				$response['fmopl']				= $row->fmopl;
 			}
 
 		} else {
@@ -181,6 +188,13 @@ try {
 						$response[$i]['updated'] 			= $row->updated;
 						$response[$i]['csdb_type'] 			= $row->csdb_type;
 						$response[$i]['csdb_id'] 			= $row->csdb_id;
+						$response[$i]['flags'] 				= $row->flags;
+						$response[$i]['sid_count'] 			= $row->sid_count;
+						$response[$i]['sid_address_config'] = $row->sid_address_config;
+						$response[$i]['sid_address_start']	= $row->sid_address_start;
+						$response[$i]['panning_layout']		= $row->panning_layout;
+						$response[$i]['panning_mode']		= $row->panning_mode;
+						$response[$i]['fmopl']				= $row->fmopl;
 					}
 				}
 			}

@@ -24,6 +24,52 @@ require_once("lib/functions.tags.php");
 if (!isset($_SERVER['HTTP_X_REQUESTED_WITH']) || $_SERVER['HTTP_X_REQUESTED_WITH'] != 'XMLHttpRequest')
 	die("Direct access not permitted.");
 
+// Lightweight 'SID Happens' feed for LouD
+if (($_SERVER['HTTP_X_DEEPSID_CLIENT'] ?? '') === 'LouD') {
+
+    header('Content-Type: application/json; charset=utf-8');
+
+    if (session_status() === PHP_SESSION_ACTIVE)
+        session_write_close();
+
+    try {
+        $db = $account->getDB();
+
+        $select = $db->query('
+            SELECT
+                f.collection_path,
+                f.name,
+                f.author,
+                f.released,
+                f.lengths,
+                f.subtunes,
+                f.start_subtune,
+                u.uploaded
+            FROM uploads u
+            INNER JOIN files f ON f.id = u.files_id
+            WHERE f.collection_path LIKE "!_SID Happens/%" ESCAPE "!"
+            ORDER BY u.uploaded DESC
+        ');
+
+        echo json_encode([
+            'status' => 'ok',
+            'files'  => $select->fetchAll(PDO::FETCH_ASSOC)
+        ], JSON_INVALID_UTF8_SUBSTITUTE);
+
+    } catch (PDOException $e) {
+        $account->logActivityError(basename(__FILE__), $e->getMessage());
+
+        http_response_code(500);
+
+        echo json_encode([
+            'status'  => 'error',
+            'message' => DB_ERROR
+        ]);
+    }
+
+    exit;
+}
+
 // --------------------------------------------------------------------------
 // FUNCTIONS
 // --------------------------------------------------------------------------

@@ -1234,6 +1234,12 @@ Browser.prototype = {
 				this.getFolder();
 				localStorage.setItem("personal", "personal");
 				break;
+			case "none":
+				// ROOT: Don't show any collections or playlists at all
+				filterFolders = true;
+				this.getFolder();
+				localStorage.setItem("personal", "none");
+				break;
 			case "decent":
 			case "good":
 				// MUSICIANS: Show only decent or good folders (assessed by the 'Ratings' user) in the letter folder
@@ -1714,6 +1720,7 @@ Browser.prototype = {
 					var collections = [], csdbCompoEntry = exoticCollection = publicUploadFolder = testFilesFolder = "",
 						onlyShowPersonal = this.path === "" && filter === "personal",
 						onlyShowCommon = this.path === "" && filter === "common";
+						onlyShowNone = this.path === "" && filter === "none";
 
 					$.each(data.folders, function(i, folder) {
 
@@ -1863,10 +1870,10 @@ Browser.prototype = {
 							else if (folder.foldername == PATH_UPLOADS)
 								publicUploadFolder = folderEntry+TR_DIVIDER+TR_SPACER;
 							else if ((folder.foldername.substr(0, 1) == "_" || isPublicSymlist) &&
-								(!onlyShowPersonal || (onlyShowPersonal && myPublic)) &&
+								(!onlyShowPersonal || (onlyShowPersonal && myPublic)) && !onlyShowNone &&
 								(!onlyShowCommon || (onlyShowCommon && folder.flags & 0x1)))	// Public symlist or custom?
 								this.extra += folderEntry;
-							else if (isPersonalSymlist)											// Personal symlist folder?
+							else if (isPersonalSymlist && !onlyShowNone)						// Personal symlist folder?
 								this.symlists += folderEntry;
 							else if (isSearchShortcut) {										// Search shortcut folder?
 								if (folder.foldername.substr(0, 3) == "^00" || folder.foldername.substr(0, 3) == "^01")
@@ -5071,7 +5078,8 @@ Browser.prototype = {
 			$("#dropdown-sort").empty().append(
 				'<option value="all">All</option>'+
 				'<option value="common">Common</option>'+
-				'<option value="personal">Personal</option>'
+				'<option value="personal">Personal</option>'+
+				'<option value="none">None</option>'
 			).val(stickyMode);
 		} else if (!this.isSearching && this.isMusiciansLetterFolder()) {
 			// Sort box becomes a filter box when inside letter folders in MUSICIANS
