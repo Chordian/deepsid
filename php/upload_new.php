@@ -91,7 +91,10 @@ try {
     $info['filename'] = $sid['name'];
     $info['player'] = identifyPlayer($sid['tmp_name']);
 
-    // Use embedded song lengths if available, otherwise default to 20 minutes
+    // Preserve the original embedded song lengths for the upload wizard
+    $info['embedded_lengths'] = $info['lengths'];
+
+    // Use embedded song lengths if available, otherwise default to 5 minutes
     if ($info['lengths'] === null)
         $info['lengths'] = rtrim(str_repeat('5:00 ', $info['subtunes']));
 

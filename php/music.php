@@ -1508,6 +1508,7 @@ try {
 
 			$player = $lengths = $type = $version = $player_type = $player_compat = $clock_speed = $sid_model = $name = $author = $released = $hash = $stil = '';
 			$id = $rating = $data_offset = $data_size = $load_addr = $init_addr = $play_addr = $subtunes = $start_subtune = $hvsc = $videos = 0;
+			$sid_count = 1;
 
 			if ($select->rowCount()) {
 				$row = $select->fetch();
@@ -1537,6 +1538,8 @@ try {
 				$hvsc				= $row->new;				// 0 (= 49)						50 and up
 				$csdb_type			= $row->csdb_type;			// sid							release
 				$csdb_id			= $row->csdb_id;			// 58172
+				// SID v5 below
+				$sid_count			= $row->sid_count;			// 1
 				
 				if ($user_id) {
 					// Does the user have any rating for this SID file?
@@ -1560,7 +1563,7 @@ try {
 				$videos = $select_youtube->fetch()->c;
 			}
 
-			if (empty($player) && $extension == '.mus') {
+			if ($extension == '.mus') {
 				// CGSC
 				$player = in_array(str_replace('.mus', '.str', $file), $files)
 					? "Stereo_SidPlayer"	// Uses .mus and .str for 6 voices SID (stereo)
@@ -1849,6 +1852,7 @@ try {
 				'labelname'			=> $label_name,
 				'labeltype'			=> $label_type,
 				'labelsiteid'		=> $label_site_id,
+				'sidcount'			=> $sid_count,
 			));
 
 			// Add extra values for uploaded SID files too if available

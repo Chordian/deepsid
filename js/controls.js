@@ -145,9 +145,12 @@ Controls.prototype = {
 				browser.clearSpinner();
 				if (SID.emulatorFlags.forcePlay) SID.play();
 				main.updateURL();
-				browser.chips = 1;
-				if (browser.songs[browser.songPos].fullname.indexOf("_2SID") != -1) browser.chips = 2;
-				else if (browser.songs[browser.songPos].fullname.indexOf("_3SID") != -1) browser.chips = 3;
+				browser.chips = Math.min(browser.songs[browser.songPos].sidcount, 3); // Max 3 SID chips
+				if (browser.chips == 1) {
+					// Temporarily used until database is fully adapted
+					if (browser.songs[browser.songPos].fullname.indexOf("_2SID") != -1) browser.chips = 2;
+					else if (browser.songs[browser.songPos].fullname.indexOf("_3SID") != -1) browser.chips = 3;
+				}
 				this.resetStereoPanning();
 				viz.initGraph(browser.chips);
 				viz.enableAllPianoVoices();
@@ -296,9 +299,12 @@ Controls.prototype = {
 					main.updateURL();
 				}
 
-				browser.chips = 1;
-				if (browser.songs[browser.songPos].fullname.indexOf("_2SID") != -1) browser.chips = 2;
-				else if (browser.songs[browser.songPos].fullname.indexOf("_3SID") != -1) browser.chips = 3;
+				browser.chips = Math.min(browser.songs[browser.songPos].sidcount, 3); // Max 3 SID chips
+				if (browser.chips == 1) {
+					// Temporarily used until database is fully adapted
+					if (browser.songs[browser.songPos].fullname.indexOf("_2SID") != -1) browser.chips = 2;
+					else if (browser.songs[browser.songPos].fullname.indexOf("_3SID") != -1) browser.chips = 3;
+				}
 				this.resetStereoPanning();
 				viz.initGraph(browser.chips);
 				viz.startBufferEndedEffects();

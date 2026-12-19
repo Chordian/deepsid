@@ -2163,6 +2163,13 @@
 					<div id="topic-changes" class="topic" style="display:none;">
 						<h2>Changes</h2>
 
+						<h3>December 19, 2026</h3>
+						<ul>
+							<li>Fixed an issue where some CGSC tunes were not assigned the default song length of 5:00.</li>
+							<li>The first step of the upload wizard for 'SID Happens' now displays more information about the SID file.</li>
+							<li>Improved SID chip count detection. The piano view now also switches to 3SID mode for tunes using more than three SID chips. (Hey, at least it's an improvement over the previous 1SID mode.)</li>
+						</ul>
+
 						<h3>December 13, 2026</h3>
 						<ul>
 							<li>DeepSID's copy of Compute's Gazette SID Collection has now been upgraded to version 1.49.</li>

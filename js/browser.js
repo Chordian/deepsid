@@ -868,9 +868,12 @@ Browser.prototype = {
 				this.getPlayerInfo({player: this.songs[this.songPos].playerraw});
 
 				main.updateURL();
-				this.chips = 1;
-				if (this.songs[this.songPos].fullname.indexOf("_2SID") != -1) this.chips = 2;
-				else if (this.songs[this.songPos].fullname.indexOf("_3SID") != -1) this.chips = 3;
+				this.chips = Math.min(this.songs[this.songPos].sidcount, 3); // Max 3 SID chips
+				if (this.chips == 1) {
+					// Temporarily used until database is fully adapted
+					if (this.songs[this.songPos].fullname.indexOf("_2SID") != -1) this.chips = 2;
+					else if (this.songs[this.songPos].fullname.indexOf("_3SID") != -1) this.chips = 3;
+				}
 				ctrls.resetStereoPanning();
 				viz.initGraph(this.chips);
 				viz.startBufferEndedEffects();
@@ -2153,7 +2156,7 @@ Browser.prototype = {
 						this.songs.push({
 							id:				file.id,
 							filename:		file.filename,
-							substname:		file.substname,	// Symlists can have renamed SID files
+							substname:		file.substname,		// Symlists can have renamed SID files
 							fullname:		this.ROOT_HVSC + rootFile,
 							//sidspecial:		sidSpecial,
 							playerraw:		file.playerraw,
@@ -2189,8 +2192,9 @@ Browser.prototype = {
 							labelsiteid:	file.labelsiteid,
 							namewidth:		nameWidth,
 							sidtags:		sidTags,
-							profile:		file.profile,	// Only files from 'SID Happens'
-							uploaded:		file.uploaded,	// Only files from 'SID Happens'
+							profile:		file.profile,		// Only files from 'SID Happens'
+							uploaded:		file.uploaded,		// Only files from 'SID Happens'
+							sidcount:		file.sidcount,		// Introduced for SID v5
 						});
 					}.bind(this));
 
@@ -5226,21 +5230,80 @@ Browser.prototype = {
 		}
 		switch (step) {
 			case 1:
+				// Prepare the info table for the first wizard step
+				var info = data.info;
+				var isV5 = info.version === "5.0";
+
+				// Format the SID chip count and addresses
+				var addresses = info.sidaddresses.map(function(address) {
+					return "$" + Number(address).toString(16).toUpperCase();
+				});
+
+				var sidChips = info.sidcount + " (" + addresses.slice(0, 4).join(", ");
+
+				if (addresses.length > 4)
+					sidChips += ", …";
+
+				sidChips += ")";
+
+				// Format embedded song lengths
+				var embeddedLengths = isV5 ? "None" : "N/A";
+
+				if (info.embedded_lengths) {
+					var lengths = info.embedded_lengths.trim().split(/\s+/).map(function(length) {
+						return length.replace(/\.000$/, "");
+					});
+
+					embeddedLengths = lengths.slice(0, 3).join(", ");
+
+					if (lengths.length > 3)
+						embeddedLengths += ", … (" + lengths.length + " total)";
+				}
+
+				// Prepare the SID information rows
+				var rows = [
+					["Type", info.type + " " + (info.version.startsWith("v") ? "" : "v") + info.version],
+					["Name", info.name],
+					["Author", info.author],
+					["Released", info.released],
+					["Clock", info.clockspeed],
+					["SID Model", info.sidmodel],
+					["SID Chips", sidChips],
+					["Subtunes", info.subtunes + " (default: " + info.startsubtune + ")"],
+					["Player", info.player || "Unknown"],
+					["Song Lengths", embeddedLengths]
+				];
+
+				// Show unusual player types and compatibility requirements
+				if (info.playertype !== "Normal built-in")
+					rows.push(["Player Type", info.playertype]);
+
+				if (info.playercompat !== "C64 compatible")
+					rows.push(["Compatibility", info.playercompat]);
+
+				// Additional SID v5 information
+				if (isV5 && Number(info.fmopl))
+					rows.push(["FM OPL", "Yes"]);
+
+				// Generate the HTML table
+				var sidInfo = '<table class="sid-info">';
+
+				rows.forEach(function(row) {
+					sidInfo += '<tr><td>'+row[0]+'</td><td>'+
+						$("<div>").text(row[1] ?? "").html()+'</td></tr>';
+				});
+
+				sidInfo += '</table>';
+
 				// Present the SID file format information
 				main.customDialog({
 					id: '#dialog-upload-wiz2',
-					text: '<h3>Upload SID File Wizard</h3><div class="top-right-corner">1/4</div><p>The SID file contains the following information:</p>'+
-						'<table class="sid-info">'+
-							'<tr><td>Type</td><td>'+data.info.type+' v'+data.info.version+'</td></tr>'+
-							'<tr><td>Clock</td><td>'+data.info.clockspeed+'</td></tr>'+
-							'<tr><td>SID Model</td><td>'+data.info.sidmodel+'</td></tr>'+
-							'<tr><td>Name</td><td>'+data.info.name+'</td></tr>'+
-							'<tr><td>Author</td><td>'+data.info.author+'</td></tr>'+
-							'<tr><td>Released</td><td>'+data.info.released+'</td></tr>'+
-							'<tr><td>Subtune</td><td>'+data.info.startsubtune+' / '+data.info.subtunes+'</td></tr>'+
-						'</table>'+
+					text: '<h3>Upload SID File Wizard</h3>'+
+						'<div class="top-right-corner">1/4</div>'+
+						'<p>The SID file contains the following information:</p>'+
+						sidInfo+
 						'<p>If you wish to edit the SID file itself, cancel and use a SID tool to do so, then upload again.</p>',
-					height: 378,
+					height: 400 + (rows.length - 7) * 24, // 378
 					wizard: this.wizardContinued,
 				}, function() {
 					if (!this.wizardContinued) {
@@ -5250,12 +5313,12 @@ Browser.prototype = {
 						$("#upload-csdb-id").val("0");
 						$("#upload-lengths-list")
 							.css("background", "")
-							.val(data.info.lengths);
+							.val(info.lengths);
 						$("#upload-stil-text").val("");
-						$("#upload-file-name-input").val(data.info.filename);
-						$("#upload-file-player-input").val(data.info.player);
+						$("#upload-file-name-input").val(info.filename);
+						$("#upload-file-player-input").val(info.player);
 						// Try to move appended year to the beginning instead
-						var released = data.info.released;
+						var released = info.released;
 						var parts = released.split(" ");
 						var endWord = parts[parts.length - 1];
 						if (!isNaN(endWord) && endWord.length == 4 && (endWord.substr(0, 2) == "19" || endWord.substr(0, 2) == "20"))

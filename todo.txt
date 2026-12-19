@@ -8,17 +8,6 @@ ToDo
 
 TO BE DONE
 ¯¯¯¯¯¯¯¯¯¯
-- See if the FIRST wizard step for presenting SID info needs updating. It could show a little bit
-  more info that the SID v5 file format can offer, for example that song lengths are either N/A
-  or embedded. Consider only showing the new info if it detects this is a SID v5 file.
-
-- The piano view should check the new 'sid_count' column in the 'files' table instead of the old
-  filename suffix method (e.g. "..._2SID.sid", etc.) which never worked well because of how users
-  sometimes forget to add that suffix when uploading new tunes.
-
-- While making use of the 'sid_count' column, also consider shifting the piano and graph views
-  into 3SID mode for 4SID and above. It's not perfect, but better than just using 1SID mode.
-
 - Create a small one-off utility script for populating the new 'files' columns for SH and ESTC.
 
 - BUG: If you use keys up/down to try to enter disabled SID rows, DeepSID freezes further
@@ -29,8 +18,6 @@ TO BE DONE
 
 - Try to find an older (but still recent) database table backup of playlists and see if you can
   extract and import data for the playlist with interesting sounds that you accidentally deleted.
-
-- If any song doesn't return any song length, assume 5:00 minutes. Test with CGSC v1.49 songs.
 
 - A W A I T : Rewrite 'howto_update_gb64.txt' when/if the next GameBase64 update v20 arrives. See
   the .txt file for a few preliminary things to test.
