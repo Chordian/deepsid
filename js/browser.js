@@ -40,7 +40,7 @@ function Browser() {
 
 	this.ROOT_HVSC = 'music';
 	this.HVSC_VERSION = 85;
-	this.CGSC_VERSION = 148;
+	this.CGSC_VERSION = 149;
 
 	this.path = "";
 	this.search = "";
@@ -1865,11 +1865,12 @@ Browser.prototype = {
 								csdbCompoEntry = folderEntry;
 							else if (folder.foldername == '_Exotic SID Tunes Collection')
 								exoticCollection = folderEntry;
-							else if (folder.foldername == '_Test Files' && main.isAdmin)
+							else if (folder.foldername == '_Test Files')
 								testFilesFolder = TR_DIVIDER+TR_SPACER+folderEntry;
 							else if (folder.foldername == PATH_UPLOADS)
 								publicUploadFolder = folderEntry+TR_DIVIDER+TR_SPACER;
 							else if ((folder.foldername.substr(0, 1) == "_" || isPublicSymlist) &&
+								// If folder.flags = 1 then it's a "common" type playlist
 								(!onlyShowPersonal || (onlyShowPersonal && myPublic)) && !onlyShowNone &&
 								(!onlyShowCommon || (onlyShowCommon && folder.flags & 0x1)))	// Public symlist or custom?
 								this.extra += folderEntry;

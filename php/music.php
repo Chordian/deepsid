@@ -234,6 +234,38 @@ function songLengthToMilliseconds(?string $length): ?int {
     return ($minutes * 60 + $seconds) * 1000 + $ms;
 }
 
+/**
+ * Check whether a collection path is restricted to administrators,
+ * either directly or through one of its parent folders.
+ *
+ * @param   string  $path           collection path
+ * @param   array   $admin_folders  administrator-only folders
+ *
+ * @return  bool
+ */
+function isAdminOnlyPath(string $path, array $admin_folders): bool {
+
+    if (empty($admin_folders))
+        return false;
+
+    $path = trim($path, '/');
+
+    do {
+        if (isset($admin_folders[$path]))
+            return true;
+
+        $pos = strrpos($path, '/');
+
+        if ($pos === false)
+            break;
+
+        $path = substr($path, 0, $pos);
+
+    } while ($path !== '');
+
+    return false;
+}
+
 // --------------------------------------------------------------------------
 // START
 // --------------------------------------------------------------------------
@@ -242,6 +274,7 @@ $found = $symlist_folder_id = $number_of_pages = 0;
 $incompatible = $owner = $new_uploads = $message = '';
 
 $user_id = $account->checkLogin() ? $account->userID() : 0;
+$is_admin = $user_id && $account->isAdmin();
 
 if (session_status() === PHP_SESSION_ACTIVE)
     session_write_close();
@@ -268,6 +301,26 @@ $search_columns = ['#all#', 'collection_path', 'author', 'released', 'player', '
 try {
 
 	$db = $account->getDB();
+
+	// Get administrator-only folders for non-administrators
+	$admin_folders = array();
+
+	if (!$is_admin) {
+		$select_admin = $db->query(
+			'SELECT collection_path FROM folders WHERE admin_only = 1'
+		);
+		$admin_folders = array_fill_keys(
+			$select_admin->fetchAll(PDO::FETCH_COLUMN), true
+		);
+	}	
+
+	// Prevent direct access to administrator-only folders
+	if (isAdminOnlyPath($_GET['folder'], $admin_folders)) {		
+		die(json_encode(array(
+			'status' => 'error',
+			'message' => 'Access to this folder is restricted to administrators.'
+		)));
+	}
 
 	// In current folder or everything?
 	$search_context_path = $search_context_folders = '1';
@@ -686,9 +739,15 @@ try {
 			if ($select) {
 				$select->setFetchMode(PDO::FETCH_OBJ);
 
-				$found = $select->rowCount();
+				$found = 0;
 
 				foreach ($select as $row) {
+
+					// Some search types also return folder paths here
+					if (isAdminOnlyPath($row->collection_path, $admin_folders))
+						continue;
+
+					$found++;
 					$is_cgsc = strncmp($row->collection_path, "_Compute's Gazette SID Collection", 33) === 0;
 
 					if ($is_cgsc) {
@@ -793,9 +852,14 @@ try {
 			if ($select) {
 				$select->setFetchMode(PDO::FETCH_OBJ);
 
-				$found += $select->rowCount();
-
 				foreach ($select as $row) {
+
+					// Skip administrator-only folders
+					if (isAdminOnlyPath($row->collection_path, $admin_folders))
+						continue;
+
+					$found++;
+
 					$is_cgsc = strncmp($row->collection_path, "_Compute's Gazette SID Collection", 33) === 0;
 
 					if ($is_cgsc) {
@@ -1321,6 +1385,10 @@ try {
 
 			$collection_path = ($is_searching || $is_csdb_compo ? '' : $folder).$file;
 
+			// Skip administrator-only folders
+			if (isAdminOnlyPath($collection_path, $admin_folders))
+				continue;			
+
 			$select = $db->prepare('SELECT * FROM folders WHERE collection_path = :collection_path'.
 				(substr($file, 0, 1) == '!' ? ' AND user_id = '.$user_id : '').' LIMIT 1');
 			$select->execute(array(':collection_path' => $collection_path));
@@ -1355,7 +1423,7 @@ try {
 				$files_count	= $row->files;							// 42
 				$incompat_row	= $row->incompatible;					// jssid
 				$has_photo		= file_exists('../'.$thumbnail);		// TRUE
-				$flags			= $row->flags;							// 1
+				$flags			= $row->flags;							// 1 (playlist type "common")
 				$hvsc			= $row->new;							// 70
 
 				if ($user_id) {

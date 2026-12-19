@@ -8,7 +8,7 @@
 const LOCALHOST     = 'chordian';
 
 const HVSC_VERSION  = '85';
-const CGSC_VERSION  = '148';
+const CGSC_VERSION  = '149';
 
 const JCH           = 2;    // Same user ID on both localhost and online
 const USER_RATINGS  = 3;    // Same user ID on both localhost and online
@@ -60,7 +60,8 @@ function curl($url) {
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
     curl_setopt($ch, CURLOPT_URL, $url);
     curl_setopt($ch, CURLOPT_TIMEOUT, 5);
-    curl_setopt($ch, CURLOPT_REFERER, 'https://csdb.dk/'); // Added 2026-03-28
+    curl_setopt($ch, CURLOPT_REFERER, 'https://csdb.dk/');                      // Added 2026-03-28
+    curl_setopt($ch, CURLOPT_USERAGENT, 'DeepSID (+deepsid.chordian.net)');     // Added 2026-12-12
 
     $data = curl_exec($ch);
     // clog($ch);

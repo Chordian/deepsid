@@ -30,7 +30,7 @@ UPDATING CHANGES TO FILES AND FOLDERS
 This will be done manually. There are usually few changes, but it may still be a cumbersome process.
 
   1. Load the phpMyAdmin page for both the LOCAL and ONLINE databases, in two tabs side by side.
-  2. Open the file "UPDATE_BAT_###.txt" in Notepad, where ### is the new version number.
+  2. Open the file "UPDATE_BAT_###.txt" in Notepad++, where ### is the new version number.
 
 RENAMED FILES AND FOLDERS
 ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯

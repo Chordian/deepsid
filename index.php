@@ -1985,7 +1985,7 @@
 							<a href="https://www.hvsc.c64.org/" target="_top">https://www.hvsc.c64.org/</a>
 						</p>
 						<p>
-							Compute's Gazette SID Collection #148<br />
+							Compute's Gazette SID Collection #149<br />
 							<a href="http://www.c64music.co.uk/" target="_top">http://www.c64music.co.uk/</a>
 						</p>
 
@@ -2163,10 +2163,16 @@
 					<div id="topic-changes" class="topic" style="display:none;">
 						<h2>Changes</h2>
 
+						<h3>December 13, 2026</h3>
+						<ul>
+							<li>DeepSID's copy of Compute's Gazette SID Collection has now been upgraded to version 1.49.</li>
+						</ul>
+
 						<h3>December 12, 2026</h3>
 						<ul>
 							<li>The drop-down menu in the folder root now includes a "None" option for hiding all playlists.</li>
 							<li>A confirmation dialog box is now shown when you try to delete one of your playlists.</li>
+							<li>Calls to the CSDb web service are working again. Thanks to KLR at CSDb for fixing it.</li>
 						</ul>
 
 						<h3>December 6, 2026</h3>

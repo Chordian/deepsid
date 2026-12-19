@@ -37,6 +37,7 @@ $ALLOWED_EXT = [
     '_High Voltage SID Collection'          => 'sid',
     '_Compute\'s Gazette SID Collection'    => 'mus',
     '_Exotic SID Tunes Collection'          => 'sid',
+    '_Test Files'                           => 'sid',
 ];
 
 // --------------------------------------------------------------------------
@@ -91,7 +92,7 @@ function countItems($abs_path, $relative_path) {
             // Always recurse, but never count the folder itself
             $count += countItems($full, $child_rel);
         } else {
-            // Count files only — no folder counts anywhere
+            // Count files only - no folder counts anywhere
             if ($ext !== null) {
                 if (strtolower(pathinfo($file, PATHINFO_EXTENSION)) === $ext) {
                     $count++;
