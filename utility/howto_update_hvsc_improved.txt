@@ -1,4 +1,4 @@
-REVISION 6: How to build/update a MySQL database with all HVSC/SID information.
+REVISION 7 BETA: How to build/update a MySQL database with all HVSC/SID information.
 
 Requirements
 ¯¯¯¯¯¯¯¯¯¯¯¯
@@ -24,10 +24,10 @@ by WampServer, but it doesn't really matter what you're using for LOCALHOST.
 LOCALHOST: Backup 
 ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
   1. Open phpMyAdmin for LOCALHOST.
-  2. Delete any leftover backup tables.
-  3. Truncate the 'files_import' and 'folders_import' tables.
-  4. Backup the entire DeepSID database to an SQL file.
-  5. Duplicate to 'files_backup' and 'folders_backup' tables.
+  2. Delete any leftover import and backup tables.
+  3. Duplicate to 'files_backup' and 'folders_backup' tables.
+  4. Duplicate (structure only) to 'files_import' and 'folders_import' tables.
+  5. Backup the entire DeepSID database to an SQL file.
 
 
 BOTH: Download
@@ -52,6 +52,8 @@ BOTH: Download
   4. File Explorer: Delete the local 'C64Music.zip' file.
 
   5. ADMIN PHP: Run 'Unzip HVSC update' script. THIS TAKES A FEW MINUTES.
+     @bug For update #86, it never cleared the "Running..." label but still unzipped and renamed.
+     See chat "Unzip output issue" for suggestions on how to fix this.
 
 
 LOCALHOST: Prepare
@@ -76,29 +78,6 @@ LOCALHOST: Update database
   5. ADMIN PHP: Run 'Update database (improved)' script.
 
   6. Look through the output for any errors.
-
- Fixing update discrepancies:
-
-  @todo I HOPE BELOW IS NO LONGER AN ISSUE WITH THE NEW IMPROVED SCRIPT ABOVE!
-
-  A problem that can occur is when the HVSC editors haven't been careful enough when adding
-  comments in the 'Update##.hvc' file. This can lead to orphan rows in the database with all
-  empty or zero values.
-
-  1. To see if you have any of these, go to the SQL box for the 'files' table and execute:
-
-       SELECT * FROM files WHERE collection_path LIKE "%high voltage%" AND data_size = 0
-
-     This will list the problem rows.
-
-  2. Find the problem area in the 'Update##.hvs' file and determine how to rename the collection
-     path field to match the SID file correctly. (Is there e.g. a '_' character missing?)
-  3. Populate the fields of the SID row by finding the SID file in the various CSV files that
-     you have set aside so far. @todo BELOW SCRIPTS SHOULD FILL THE REMAINING FIELDS.
-  4. Repeat step 2 to 3 for the other problem rows.
-
-  5. Export the rows to a '01_Patch.sql' file.
-  6. Edit the SQL file; remove the ID column and THE DROP LINE!
 
 
 LOCALHOST: Simple players
@@ -160,7 +139,7 @@ LOCALHOST: SID info
   2. Make sure the 'TEST_LIMIT' constant is set to 0.
   4. Save and exit.
 
-  5. ADMIN PHP: Run 'Update with SIDInfo' script. THIS TAKES A FEW MINUTES.
+  5. ADMIN PHP: Run 'Update with SIDInfo' script. THIS TAKES A FEW MINUTES. @todo Does it?
 
   6. Export 'files_import' to '05_SIDInfo.sql' file.
 
@@ -197,6 +176,23 @@ LOCALHOST: SID info
   9. Enter the 'files_import' table and click 'Operations'.
  10. Truncate the table.
 
+Checking for update discrepancies:
+
+  The improved HVSC updater automatically resolves discrepancies between filenames and
+  paths specified in the official 'Update##.hvs' file and the actual SID files. If a
+  new SID file cannot be uniquely identified, a warning is reported and the database
+  insertion is skipped.
+
+  As a precaution, execute this SQL query after the SID information has been updated:
+
+            SELECT * FROM files
+            WHERE collection_path LIKE '_High Voltage SID Collection/%'
+            AND data_size = 0;
+
+  The query should return no rows. If any rows are returned, investigate whether their
+  collection paths match the physical SID files and whether their metadata was
+  successfully imported.
+
 
 LOCALHOST: STIL entries
 -----------------------
@@ -220,15 +216,17 @@ LOCALHOST: CSDb entries
   Always postponed - see separate 'howto' file.
 
 
-LOCALHOST: Folders
-¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
-  @todo I HOPE BELOW IS NO LONGER AN ISSUE WITH THE NEW IMPROVED UPDATE SCRIPT!
+LOCALHOST: Renamed composer folders
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
+  Check the output of the HVSC database updater for "Renamed folder:" entries.
 
-  HVSC allows for folders to be renamed which is something you should check up on. For example,
-  in update #74, 'Deazipan' was renamed to 'Dex-D' instead. If you spot this again, do this:
+  The updater automatically handles folder renames in the 'files' and 'folders' tables.
+  However, if a composer folder has been renamed:
 
-  1. Go to the 'composers' table and edit the 'collection_path' field to use the new name.
-  2. Enter the folder with composer images and rename the avatar file there.
+  1. Go to the 'composers' table and update the 'collection_path' field.
+  2. Enter the folder with composer images and rename the corresponding avatar file.
+
+If no composer folders were renamed, skip this step.
 
 
 LOCALHOST: Number of files
@@ -248,12 +246,12 @@ LOCALHOST: Special patching
 ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
   1. ADMIN PHP: Run 'Update special patching' script.
 
-  Ignore any errors produced in LOCALHOST. It should work properly in ONLINE later.
-
 
 LOCALHOST: File counts for groups
 ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
   1. ADMIN PHP: Run 'Update groups' script.
+
+  It's possible it doesn't work in localhost, but it should work later for online.
 
 
 LOCALHOST: Update activity
@@ -270,9 +268,12 @@ LOCALHOST: Check missing info
 LOCALHOST: Finalizing
 ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
   1. Check new folders for setting the 'focus' column in 'composers' to PRO, SCENER or BOTH.
+     @bug I can't do that as they need to be created manually later.
+
   2. If you set a 'focus' column to PRO or BOTH, also update the 'affiliation' column in that row.
-  3. In the admin 'SET' section, set 'sundry_message' to 'hvsc' setting.
-  4. Write about the new update in the 'Changes' tab.
+     @bug I can't do that as they need to be created manually later.
+
+  3. Write about the new update in the 'Changes' tab.
 
 
  $$$$$$\  $$\   $$\ $$\       $$$$$$\ $$\   $$\ $$$$$$$$\ 
@@ -288,10 +289,10 @@ $$ |  $$ |$$ |\$$$ |$$ |        $$ |  $$ |\$$$ |$$ |
 ONLINE: Backup 
 ¯¯¯¯¯¯¯¯¯¯¯¯¯¯
   1. Open phpMyAdmin for ONLINE.
-  2. Delete any leftover backup tables.
-  3. Truncate the 'files_import' and 'folders_import' tables.
-  4. Backup the entire DeepSID database to an SQL file.
-  5. Duplicate to 'files_backup' and 'folders_backup' tables.
+  2. Delete any leftover import and backup tables.
+  3. Duplicate to 'files_backup' and 'folders_backup' tables.
+  4. Duplicate (structure only) to 'files_import' and 'folders_import' tables.
+  5. Backup the entire DeepSID database to an SQL file.
 
 
 ONLINE: Prepare
@@ -329,13 +330,6 @@ ONLINE: Update database
   5. ADMIN PHP: Run 'Update database (improved)' script.
 
   6. Look through the output for any errors.
-
- Fixing update discrepancies:
-
-  THIS CAN BE SKIPPED IF THIS WAS NOT A PROBLEM IN LOCALHOST.
-
-  1. Import the '01_Patch.sql' file directly into 'files' table.
-  2. Find and delete the old problem rows here too.
 
 
 ONLINE: Simple players
@@ -468,9 +462,6 @@ ONLINE: Special patching
   https://deepsid.chordian.net/?file=/DEMOS/S-Z/Wize_Mixes.sid (player)
   https://deepsid.chordian.net/?file=/MUSICIANS/N/Nebula&here=1&search=mixer&type=player (8 rows found)
 
-  Special for update #86: Check that the following SID files does not have a FAME player detection.
-  It should have an empty (unidentified) field: High Voltage SID Collection/GAMES/M-R/River_Chase.sid
-
 
 ONLINE: File counts for groups
 ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
@@ -491,17 +482,15 @@ ONLINE: Check missing info
 ONLINE: Finalizing
 ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
   1. Check new folders for setting the 'focus' column in 'composers' to PRO, SCENER or BOTH.
+     @bug I can't do that as they need to be created manually later.
+
   2. If you set a 'focus' column to PRO or BOTH, also update the 'affiliation' column in that row.
+     @bug I can't do that as they need to be created manually later.
+
   3. ADMIN SET: Set 'sundry_message' to 'hvsc' setting.
-  4. Write about the new update in the 'Changes' tab.
+
+  4. Upload 'setup.php', 'browser.js' and 'index.php' files.
 
   5. ADMIN SET: Clear maintenance mode for DEEPSID.
-
-
-ONLINE: EXTRA FOR HVSC UPDATE #86
-¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
-  o  Search player 'future' and make sure all Future Composer names look good.
-  o  Search player 'compotech' and make sure 'Compotech-X v2.4' is there.
-  o  Search player 'Tjelta' and make sure 'Geir_Tjelta/Comptech-X' is NOT there.
 
 --------------------------------

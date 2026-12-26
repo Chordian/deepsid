@@ -13,11 +13,21 @@ TO BE DONE
 - BUG: If you use keys up/down to try to enter disabled SID rows, DeepSID freezes further
   navigation. Make it skip past, or stop if the top/bottom rows are all disabled.
 
-- BUG: When a SID row is disabled, the box border color for secondary player labels is unaffected.
-  It should be dimmed like the rest of the graphics in the row.
+- BUG: You can temp load SID files with SID v5 features not supported by the current emulator. It
+  could be fixed with a dismissing dialog box, perhaps suggesting a better emulator to use instead.
+
+- BUG: First time uploading a 2SID (or more) to SH folder, the piano keyboards show $0 for SID #2
+  and onwards. Clicking the song again corrects this. Why doesn't it get it right the first time?
 
 - Try to find an older (but still recent) database table backup of playlists and see if you can
   extract and import data for the playlist with interesting sounds that you accidentally deleted.
+
+- Cache store profile tables. It doesn't have to be in files, I guess it could be compressed and
+  stored in the database? Also, make the usual timeout until refreshed from CSDb, until then it
+  is shown from the database. It will usually be much faster too.
+
+- Test of many developer labels in "primary release" in top:
+  https://deepsid.chordian.net/?file=/MUSICIANS/O/Ouwehand_Reyn/Falcon_Tn.sid
 
 - A W A I T : Rewrite 'howto_update_gb64.txt' when/if the next GameBase64 update v20 arrives. See
   the .txt file for a few preliminary things to test.
@@ -25,10 +35,6 @@ TO BE DONE
 
 REALLY CONSIDER THIS
 ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
-- Cache store profile tables. It doesn't have to be in files, I guess it could be compressed and
-  stored in the database? Also, make the usual timeout until refreshed from CSDb, until then it
-  is shown from the database. It will usually be much faster too.
-
 - Continue updating CGSC profiles (next up is "D").
 - Maybe place "Misc" in CGSC in top, above a divider line?
 - For redirect links, add a BACK button in both STIL tabs (to complement the 'b' hotkey).

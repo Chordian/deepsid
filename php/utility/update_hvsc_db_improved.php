@@ -15,8 +15,8 @@ const TEST_MODE = true; // Remember to set this to FALSE for real HVSC updates
 const HVSC_FULL_PATH = __DIR__.'/../../music/_High Voltage SID Collection';
 const HVSC_PATH = '_High Voltage SID Collection/';
 const HVSC_MAX_UPDATE_AGE_DAYS = 183;
-const DB_TABLE_FILES = 'files_84';
-const DB_TABLE_FOLDERS = 'folders_84';
+const DB_TABLE_FILES = 'files';
+const DB_TABLE_FOLDERS = 'folders';
 
 const IGNORED_COMMANDS = [
     'REPLACE', 'CREDITS', 'TITLE', 'AUTHOR', 'RELEASED', 'SONGS', 'SPEED',
@@ -122,38 +122,37 @@ function findLatestUpdateFile(string $documentsPath): array
     return [$version, $updates[$version]];
 }
 
-function removeDuplicateFolders(PDO $db): void
+function checkDuplicateFolders(PDO $db): void
 {
     output();
-    output('Checking for duplicate folder rows...');
+    output('Checking for duplicate HVSC folder rows...');
 
-    $sql = 'SELECT id, collection_path FROM '.DB_TABLE_FOLDERS.' WHERE collection_path IN (
-                SELECT collection_path FROM '.DB_TABLE_FOLDERS.' GROUP BY collection_path HAVING COUNT(*) > 1
-            ) ORDER BY collection_path, id';
+    $sql = 'SELECT collection_path, COUNT(*) AS duplicates
+            FROM '.DB_TABLE_FOLDERS.'
+            WHERE LEFT(collection_path, CHAR_LENGTH(?)) = ?
+            GROUP BY collection_path
+            HAVING COUNT(*) > 1
+            ORDER BY collection_path';
 
-    $rows = $db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+    $select = $db->prepare($sql);
+    $select->execute([HVSC_PATH, HVSC_PATH]);
+
+    $rows = $select->fetchAll(PDO::FETCH_ASSOC);
+
     if (!$rows) {
-        output('No duplicate folders found.');
+        output('No duplicate HVSC folders found.');
         return;
     }
 
-    $groups = [];
     foreach ($rows as $row) {
-        $groups[$row['collection_path']][] = (int) $row['id'];
-        output('Duplicate result: ID '.$row['id'].' — '.$row['collection_path']);
+        output(
+            'WARNING: '.$row['duplicates'].' folder rows for '.
+            $row['collection_path'],
+            '#c60'
+        );
     }
 
-    $delete = $db->prepare('DELETE FROM '.DB_TABLE_FOLDERS.' WHERE id = ?');
-    foreach ($groups as $collectionPath => $ids) {
-        sort($ids, SORT_NUMERIC);
-        $keptId = array_shift($ids);
-        output('Keeping ID '.$keptId.': '.$collectionPath);
-
-        foreach ($ids as $id) {
-            $delete->execute([$id]);
-            output('    Deleted duplicate ID '.$id);
-        }
-    }
+    output('No duplicate folder rows were deleted.');
 }
 
 function normalizeSidFilename(string $filename): string
@@ -332,13 +331,17 @@ try {
     );
     $findFile = $db->prepare('SELECT id FROM '.DB_TABLE_FILES.' WHERE collection_path = ? LIMIT 1');
     $deleteFile = $db->prepare('DELETE FROM '.DB_TABLE_FILES.' WHERE collection_path = ? LIMIT 1');
-    $selectFolderFiles = $db->prepare('SELECT id, collection_path FROM '.DB_TABLE_FILES.' WHERE collection_path LIKE ?');
+    $selectFolderFiles = $db->prepare('SELECT id, collection_path FROM '.DB_TABLE_FILES.' WHERE LEFT(collection_path, CHAR_LENGTH(?)) = ?');
     $updateFilePath = $db->prepare('UPDATE '.DB_TABLE_FILES.' SET collection_path = ?, updated = ? WHERE id = ?');
     $renameFolder = $db->prepare('UPDATE '.DB_TABLE_FOLDERS.' SET collection_path = ? WHERE collection_path = ?');
     $deleteEmptyFolder = $db->prepare(
         'DELETE FROM '.DB_TABLE_FOLDERS.'
-         WHERE collection_path = ?
-           AND NOT EXISTS (SELECT 1 FROM '.DB_TABLE_FILES.' WHERE collection_path LIKE ? LIMIT 1)'
+        WHERE collection_path = ?
+        AND NOT EXISTS (
+            SELECT 1 FROM '.DB_TABLE_FILES.'
+            WHERE LEFT(collection_path, CHAR_LENGTH(?)) = ?
+            LIMIT 1
+        )'
     );
 
     $mode = '';
@@ -525,7 +528,8 @@ try {
                 $oldPrefix = HVSC_PATH.$source;
                 $newPrefix = HVSC_PATH.$destination;
 
-                $selectFolderFiles->execute([$oldPrefix.'%']);
+                $selectFolderFiles->execute([$oldPrefix, $oldPrefix]);
+
                 $moved = 0;
                 foreach ($selectFolderFiles->fetchAll(PDO::FETCH_ASSOC) as $row) {
                     $suffix = substr($row['collection_path'], strlen($oldPrefix));
@@ -558,13 +562,17 @@ try {
                 output('Deleted file: '.$target.' ('.$deleteFile->rowCount().' row)');
             } else {
                 $folderPath = HVSC_PATH.rtrim($target, '/');
-                $deleteEmptyFolder->execute([$folderPath, $folderPath.'/%']);
+                $deleteEmptyFolder->execute([
+                    $folderPath,
+                    $folderPath.'/',
+                    $folderPath.'/'
+                ]);
                 output('Deleted empty folder row: '.$target.' ('.$deleteEmptyFolder->rowCount().' row)');
             }
         }
     }
 
-    removeDuplicateFolders($db);
+    checkDuplicateFolders($db);
 
     if (TEST_MODE) {
         $db->rollBack();

@@ -4188,6 +4188,7 @@ input[type=range]::-ms-track {
 			}
 
 			#songs .disabled .subtunes {
+				color: var(--color-bg-box);
 				background: var(--color-disabled);
 			}
 
@@ -4226,6 +4227,10 @@ input[type=range]::-ms-track {
 				border-radius: 3px;
 				font-size: 9px;
 				line-height: 11px;
+			}
+
+			#songs .disabled .info > .by {
+				border: 1px solid var(--color-disabled);
 			}
 
 		/* Tel_Jeroen (folder) */

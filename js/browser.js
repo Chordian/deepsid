@@ -39,7 +39,7 @@ const playerStrips = [
 function Browser() {
 
 	this.ROOT_HVSC = 'music';
-	this.HVSC_VERSION = 85;
+	this.HVSC_VERSION = 86;
 	this.CGSC_VERSION = 149;
 
 	this.path = "";

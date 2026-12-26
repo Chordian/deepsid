@@ -7,7 +7,7 @@
 
 const LOCALHOST     = 'chordian';
 
-const HVSC_VERSION  = '85';
+const HVSC_VERSION  = '86';
 const CGSC_VERSION  = '149';
 
 const JCH           = 2;    // Same user ID on both localhost and online
