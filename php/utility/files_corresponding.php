@@ -21,6 +21,8 @@ $known = array_fill_keys(
     true
 );
 
+echo 'Database rows loaded: '.count($known).'<br />';
+
 $missing = 0;
 
 $iterator = new RecursiveIteratorIterator(
@@ -34,10 +36,10 @@ foreach ($iterator as $file) {
     if (!$file->isFile() || strtolower($file->getExtension()) !== 'sid')
         continue;
 
-    $collectionPath = substr(
-        $file->getPathname(),
-        strlen($root)
-    );
+	$collectionPath = str_replace('\\', '/', substr(
+		$file->getPathname(),
+		strlen($root)
+	));	
 
     if (!isset($known[$collectionPath])) {
         echo 'Missing database row: '.

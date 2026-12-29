@@ -2163,9 +2163,16 @@
 					<div id="topic-changes" class="topic" style="display:none;">
 						<h2>Changes</h2>
 
+						<h3>December 27, 2026</h3>
+						<ul>
+							<li>Updated the handprint file to recognize additional player types. You can now also find the following players: AMID, Cantus/Obliterator, Cycleburner_Digi_2, GoatFM, Liz_Deal, MagSID, SIDbase, TRS/8bitDigi, Sidbang64_3/Warp8, and FM_Player. Some of these are displayed with prettified names.</li>
+							<li>Added <a href="https://deepsid.chordian.net/?player=131&type=player&search=sidbase">SIDbase</a> to the list of players/editors. Thanks to Slaygon for helping fill in the fields.</li>
+						</ul>
+
 						<h3>December 26, 2026</h3>
 						<ul>
 							<li>The <a href="https://www.hvsc.c64.org/" target="_top">High Voltage SID Collection</a> has been upgraded to the latest version #86.</li>
+							<li>Finished adding composer profiles for the new folders in HVSC #86.</li>
 						</ul>
 
 						<h3>December 19, 2026</h3>

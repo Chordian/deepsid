@@ -10,6 +10,8 @@ TO BE DONE
 ¯¯¯¯¯¯¯¯¯¯
 - Create a small one-off utility script for populating the new 'files' columns for SH and ESTC.
 
+- Update the HVSC update process so it handles SID count and FM OPL next time. 
+
 - BUG: If you use keys up/down to try to enter disabled SID rows, DeepSID freezes further
   navigation. Make it skip past, or stop if the top/bottom rows are all disabled.
 
@@ -18,6 +20,8 @@ TO BE DONE
 
 - BUG: First time uploading a 2SID (or more) to SH folder, the piano keyboards show $0 for SID #2
   and onwards. Clicking the song again corrects this. Why doesn't it get it right the first time?
+
+- BUG: When opening the pop-up window with 'P' hotkey, the tags are turned off as default.
 
 - Try to find an older (but still recent) database table backup of playlists and see if you can
   extract and import data for the playlist with interesting sounds that you accidentally deleted.
@@ -28,6 +32,14 @@ TO BE DONE
 
 - Test of many developer labels in "primary release" in top:
   https://deepsid.chordian.net/?file=/MUSICIANS/O/Ouwehand_Reyn/Falcon_Tn.sid
+
+- Update player detector for SH folder to deal with the newer sidid.cfg file format.
+
+- When the time has come to retire the "exotic" root folder, don't delete it - just move it into
+  the "Test Files" folder for administrators only.
+
+- Rename admin button "Info" to "Logs" and create a new "Info" button as the first one. Clicking
+  it will show a two column table with ALL information about the currently selected SID row.
 
 - A W A I T : Rewrite 'howto_update_gb64.txt' when/if the next GameBase64 update v20 arrives. See
   the .txt file for a few preliminary things to test.
@@ -43,6 +55,7 @@ REALLY CONSIDER THIS
 - Consider moving the array in 'countries.php' to a table in the database instead.
 - Convert a YouTube link in a comment to a real YouTube video.
 - Consider making the length cap of tags a little longer. Then expand: "Virgin Mastertr."
+- Create/Edit in the players/editors tab.
 
 
 MAYBE CONSIDER THIS

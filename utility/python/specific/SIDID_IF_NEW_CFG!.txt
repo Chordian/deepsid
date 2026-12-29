@@ -1,0 +1,4 @@
+Make sure both these folders receive the new SIDId.cfg file:
+
+player_id_win64_v201
+python/specific
