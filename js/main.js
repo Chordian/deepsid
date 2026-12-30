@@ -612,9 +612,19 @@ var main = {
 	 * Open a pop-up window with only the width of the '#panel' area.
 	 */
 	popUpWindow: function() {
-		
-		window.open("//deepsid.chordian.net/?mobile=1", "_blank",
+		window.open(this.getHostName()+"/?mobile=1&popup=1", "_blank",
 			"'left=0,top=0,width=450,height="+(screen.height-150)+",scrollbars=no'");
+	},
+
+	/**
+	 * Return the host currently running the web site.
+	 * 
+	 * @returns {string}			URL for LOCALHOST or ONLINE host
+	 */
+	getHostName: function() {
+		return window.location.hostname === "deepsid.chordian.net"
+			? "//deepsid.chordian.net"	// ONLINE
+			: "//chordian/deepsid"		// LOCALHOST
 	},
 
 	/**
@@ -1680,7 +1690,7 @@ main.bindEvents = function() {
 						files +=
 							'<tr>'+
 								'<td class="sid temp unselectable"><div class="block-wrap"><div class="block">'+(file.subtunes > 1 ? '<div class="subtunes">'+file.subtunes+'</div>' : '')+
-								'<div class="entry name file" data-name="'+encodeURIComponent(file.filename)+'" data-type="'+file.type+'">'+browser.adaptBrowserName(file.filename.replace(/^\_/, ''))+'</div></div></div><br />'+
+								'<div class="entry name file" data-name="'+encodeURIComponent(file.filename)+'" data-type="'+file.type+'" data-version="'+file.version+'">'+browser.adaptBrowserName(file.filename.replace(/^\_/, ''))+'</div></div></div><br />'+
 								'<span class="info">'+year+' in file format '+file.type+' '+
     								(file.version === "v4E" ? "v4E (WebSid only)" : "v"+file.version)+'</span></td>'+
 								'<td></td>'+
@@ -4289,6 +4299,7 @@ $(function() { // DOM ready
 	main.isMobile = $("body").attr("data-mobile") !== "0";
 	main.isNotips = $("body").attr("data-notips") !== "0";
 	main.miniPlayer = parseInt($("body").attr("data-mini"));
+	main.isPopUp = parseInt($("body").attr("data-popup"));
 	main.isLemon = main.isNotips;
 	main.isLoggedIn = $("#logout").length;
 	main.isAdmin = $("body").attr("data-admin") !== "0";
@@ -4327,7 +4338,7 @@ $(function() { // DOM ready
 	if (main.isLoggedIn) main.setUserSetting('sid_handler', storedEmulator);
 
 	// Don't show tags on mobile devices as the dragging there might give way to sideways scrolling
-	main.showTags = main.isMobile ? false : localStorage.getItem("showtags") !== "false";
+	main.showTags = main.isMobile && !main.isPopUp ? false : localStorage.getItem("showtags") !== "false";
 
 	main.handleTopBox(emulator);
 

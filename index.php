@@ -39,6 +39,12 @@
 			: 0;
 	}
 
+	function popUp() {
+		return isset($_GET['popup'])
+			? $_GET['popup']
+			: 0;
+	}
+
 	function isMobile() {
 		return isset($_GET['mobile'])
 			? $_GET['mobile']
@@ -396,7 +402,7 @@
 		gtag('config', 'G-8WGW8WKDN4');
 	</script>
 
-	<body class="entry-content" data-mobile="<?php echo isMobile(); ?>" data-theme="" data-radio="" data-mini="<?php echo miniPlayer(); ?>" data-notips="<?php echo isLemon() ? 1 : 0; ?>" data-admin="<?php echo $is_admin ? 1 : 0; ?>">
+	<body class="entry-content" data-mobile="<?php echo isMobile(); ?>" data-theme="" data-radio="" data-mini="<?php echo miniPlayer(); ?>" data-popup="<?php echo popUp(); ?>" data-notips="<?php echo isLemon() ? 1 : 0; ?>" data-admin="<?php echo $is_admin ? 1 : 0; ?>">
 		<?php if (!isLemon()): ?>
 			<script type="text/javascript">setTheme();</script>
 		<?php endif ?>
@@ -2165,7 +2171,10 @@
 
 						<h3>December 30, 2026</h3>
 						<ul>
-							<li>Fixed a bug that froze the SID row when disabled rows appeared at the top or bottom of the list.</li>
+							<li>Fixed an issue that froze the SID row when disabled rows appeared at the top or bottom of the list.</li>
+							<li>Fixed an issue where temporary testing allowed playback of tunes not supported by the selected emulator.</li>
+							<li>Fixed an issue where additional SID chip addresses were not always displayed for multi-SID tunes.</li>
+							<li>Tags now remain visible when opening a pop-up window using the 'P' hotkey.</li>
 						</ul>
 
 						<h3>December 29, 2026</h3>

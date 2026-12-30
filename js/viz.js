@@ -1049,13 +1049,20 @@ Viz.prototype = {
 	 * Also sets slow speed and replaces combine button with 2SID/3SID when relevant.
 	 */
 	enableAllPianoVoices: function() {
+		clearTimeout(this.sidAddressTimer);
+
 		SID.enableAllVoices();
 		$("#visuals-piano .piano-voice").removeClass("voice-off voice-on").addClass("voice-on");
 		$("#visuals-piano .piano,#graph .graph-area,#scope1,#scope2,#scope3,#scope4").css("opacity", "1");
+
 		// Also snuck this in to set slow speed again if need be
-		setTimeout(function() {
+		setTimeout(() => {
 			if ($("#piano-slow").hasClass("button-on")) SID.speed(this.slowSpeed);
 		}, 1);
+
+		// Clear any addresses left over from the previous tune
+		$("#visuals-piano .chip1 span,#visuals-piano .chip2 span").empty();
+
 		// And also this to replace the piano combine button with 2SID/3SID when relevant
 		if (browser.chips == 1) {
 			$("#visuals-piano .ptp2").css("opacity", "1");
@@ -1070,10 +1077,10 @@ Viz.prototype = {
 				.addClass("color-"+browser.chips+"sid")
 				.append(browser.chips+"SID")
 				.show();
-			$("#visuals-piano .chip1 span").empty().append("$"+SID.getSIDAddress(2).toString(16).toUpperCase());
+
 			$("#visuals-piano .piano-filter1,#visuals-piano .chip0,#visuals-piano .chip1").show();
+
 			if (browser.chips == 3) {
-				$("#visuals-piano .chip2 span").empty().append("$"+SID.getSIDAddress(3).toString(16).toUpperCase());
 				$("#visuals-piano .piano-filter2,#visuals-piano .chip2").show();
 				$("#visuals-piano .ptp2,#page .piano2").css("opacity", "1");
 				$("#visuals-piano .pv-wrap").removeClass("pv-c2sid pv-c3sid").addClass("pv-c3sid");
@@ -1083,8 +1090,42 @@ Viz.prototype = {
 				$("#visuals-piano .pv2").removeClass("voice-off voice-on").addClass("voice-off");
 				$("#visuals-piano .pv-wrap").removeClass("pv-c2sid pv-c3sid").addClass("pv-c2sid");
 			}
+
+			this._updatePianoSIDAddresses();
 		}
 	},
+
+	/**
+	 * Piano: Update SID addresses, retrying if the emulator is not ready.
+	 */
+	_updatePianoSIDAddresses: function() {
+		const chips = browser.chips;
+		const deadline = Date.now() + 2000;
+
+		const update = () => {
+			// Abort if the number of SID chips has changed
+			if (browser.chips !== chips) return;
+
+			let ready = true;
+
+			for (let chip = 2; chip <= chips; chip++) {
+				const address = SID.getSIDAddress(chip);
+
+				if (address > 0) {
+					$("#visuals-piano .chip"+(chip - 1)+" span")
+						.text("$"+address.toString(16).toUpperCase());
+				} else {
+					ready = false;
+				}
+			}
+
+			// Retry every 50 ms for up to two seconds
+			if (!ready && Date.now() < deadline)
+				this.sidAddressTimer = setTimeout(update, 50);
+		};
+
+		update();
+	},	
 
 	/**
 	 * Scope/Stereo: Initialize and draw the oscilloscope canvas boxes.

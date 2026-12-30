@@ -8,15 +8,6 @@ ToDo
 
 TO BE DONE
 ¯¯¯¯¯¯¯¯¯¯
-- BUG: You can temp load SID files with SID v5 features not supported by the current emulator. It
-  could be fixed with a dismissing dialog box, perhaps suggesting a better emulator to use instead.
-
-- BUG: First time uploading a 2SID (or more) to SH folder, the piano keyboards show $0 for SID #2
-  and onwards. Clicking the song again corrects this. Why doesn't it get it right the first time?
-
-- BUG: When opening the pop-up window with 'P' hotkey, the tags are turned off as default. Make
-  sure they are turned on.
-
 - Try to find an older (but still recent) database table backup of playlists and see if you can
   extract and import data for the playlist with interesting sounds that you accidentally deleted.
 
@@ -39,6 +30,8 @@ TO BE DONE
 - Update the HVSC update process so it handles SID count and FM OPL next time. UPDATE: In fact,
   make it so all SID v5 fields are populated properly by the relevant PHP script. If the file is
   not a SID v5 format, the SID count and FML OPL fields can still be set.
+
+- Use main.getHostName() everywhere where "deepsid.chordian.net" is used.
 
 - A W A I T : Rewrite 'howto_update_gb64.txt' when/if the next GameBase64 update v20 arrives. See
   the .txt file for a few preliminary things to test.
