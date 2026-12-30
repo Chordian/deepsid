@@ -2163,6 +2163,16 @@
 					<div id="topic-changes" class="topic" style="display:none;">
 						<h2>Changes</h2>
 
+						<h3>December 30, 2026</h3>
+						<ul>
+							<li>Fixed a bug that froze the SID row when disabled rows appeared at the top or bottom of the list.</li>
+						</ul>
+
+						<h3>December 29, 2026</h3>
+						<ul>
+							<li>Added <a href="https://deepsid.chordian.net/?player=132&type=player&search=magsid">MagSID</a> to the list of players/editors.</li>
+						</ul>
+
 						<h3>December 27, 2026</h3>
 						<ul>
 							<li>Updated the handprint file to recognize additional player types. You can now also find the following players: AMID, Cantus/Obliterator, Cycleburner_Digi_2, GoatFM, Liz_Deal, MagSID, SIDbase, TRS/8bitDigi, Sidbang64_3/Warp8, and FM_Player. Some of these are displayed with prettified names.</li>

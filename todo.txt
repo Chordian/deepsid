@@ -8,25 +8,19 @@ ToDo
 
 TO BE DONE
 ¯¯¯¯¯¯¯¯¯¯
-- Create a small one-off utility script for populating the new 'files' columns for SH and ESTC.
-
-- Update the HVSC update process so it handles SID count and FM OPL next time. 
-
-- BUG: If you use keys up/down to try to enter disabled SID rows, DeepSID freezes further
-  navigation. Make it skip past, or stop if the top/bottom rows are all disabled.
-
 - BUG: You can temp load SID files with SID v5 features not supported by the current emulator. It
   could be fixed with a dismissing dialog box, perhaps suggesting a better emulator to use instead.
 
 - BUG: First time uploading a 2SID (or more) to SH folder, the piano keyboards show $0 for SID #2
   and onwards. Clicking the song again corrects this. Why doesn't it get it right the first time?
 
-- BUG: When opening the pop-up window with 'P' hotkey, the tags are turned off as default.
+- BUG: When opening the pop-up window with 'P' hotkey, the tags are turned off as default. Make
+  sure they are turned on.
 
 - Try to find an older (but still recent) database table backup of playlists and see if you can
   extract and import data for the playlist with interesting sounds that you accidentally deleted.
 
-- Cache store profile tables. It doesn't have to be in files, I guess it could be compressed and
+- Cache profile groups tables. It doesn't have to be in files, I guess it could be compressed and
   stored in the database? Also, make the usual timeout until refreshed from CSDb, until then it
   is shown from the database. It will usually be much faster too.
 
@@ -36,10 +30,15 @@ TO BE DONE
 - Update player detector for SH folder to deal with the newer sidid.cfg file format.
 
 - When the time has come to retire the "exotic" root folder, don't delete it - just move it into
-  the "Test Files" folder for administrators only.
+  the "Test Files" folder for administrators only. UPDATE: Run SQL queries first to determine
+  whether any playlists refer to those files.
 
 - Rename admin button "Info" to "Logs" and create a new "Info" button as the first one. Clicking
   it will show a two column table with ALL information about the currently selected SID row.
+
+- Update the HVSC update process so it handles SID count and FM OPL next time. UPDATE: In fact,
+  make it so all SID v5 fields are populated properly by the relevant PHP script. If the file is
+  not a SID v5 format, the SID count and FML OPL fields can still be set.
 
 - A W A I T : Rewrite 'howto_update_gb64.txt' when/if the next GameBase64 update v20 arrives. See
   the .txt file for a few preliminary things to test.

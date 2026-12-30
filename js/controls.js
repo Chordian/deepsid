@@ -94,6 +94,31 @@ Controls.prototype = {
 
 		if ($(target).hasClass("disabled") || this.buttonTimer) return false;
 
+		// Make sure there is a playable row in the requested direction
+		if ((id == "skip-next" || id == "skip-prev") && !main.playingInfinityRadio) {
+			var direction = id == "skip-next" ? 1 : -1;
+			var pos = browser.songPos + direction;
+
+			while (pos >= 0 && pos < browser.songs.length) {
+				if (!$("#songs tr").eq(pos + browser.subFolders).hasClass("disabled"))
+					break;
+
+				pos += direction;
+			}
+
+			// No playable row found in this direction
+			if (pos < 0 || pos >= browser.songs.length) {
+				$(target).addClass("disabled");
+
+				if (isAutoProgress) {
+					$("#stop").trigger("mouseup");
+					SID.stop();
+				}
+
+				return false;
+			}
+		}
+
 		if (id == "faster") {
 			// Back to normal speed
 			this.selectButton($("#play-pause"));
@@ -160,7 +185,7 @@ Controls.prototype = {
 			$(id == "subtune-plus" && !SID.emulatorFlags.offline ? "#subtune-minus" : "#subtune-plus").removeClass("disabled");
 		}
 
-		if (id.substr(0, 4) == "skip") {
+		if (id.substr(0, 4) == "skip") { // #skip-prev, #skip-next
 			SID.setVolume(0);
 			browser.clearSpinner();
 	 		// Skip to previous or next tune
@@ -217,8 +242,9 @@ Controls.prototype = {
 					// Skip disabled rows until a playable row is found (unless a list boundary is hit first)
 					do {
 						browser.songPos--;
-						if (browser.songPos == 0) {
+						if (browser.songPos <= 0) {
 							// At the beginning of the list
+							browser.songPos = 0;
 							$("#skip-prev").addClass("disabled");
 							if (SID.emulator == "youtube") {
 								SID.setSeek(0);
@@ -264,11 +290,8 @@ Controls.prototype = {
 						$("#volume").prop("disabled", false);
 					}
 
-					// Only enable PREV or NEXT if not at list boundaries
-					if (browser.songPos != browser.songs.length - 1)
-						$("#skip-next").removeClass("disabled");
-					if (browser.songPos != 0)
-						$("#skip-prev").removeClass("disabled");
+					// Only enable PREV or NEXT if there are playable rows in that direction
+					browser.setStateSkipButtons();
 
 					this.subtuneMax = SID.getSongInfo().maxSubsong;
 					this.subtuneCurrent = subtune;

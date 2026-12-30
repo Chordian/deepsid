@@ -832,17 +832,7 @@ Browser.prototype = {
 					}
 				}
 
-				if (main.playingInfinityRadio) {
-					if (main.infinityHistoryPos == 0)
-						$("#skip-prev").addClass("disabled");
-				} else {
-					// Disable PREV or NEXT if at list boundaries, or if it's a solitary playing
-					if (this.songPos == this.songs.length - 1 || paramSolitary)
-						$("#skip-next").addClass("disabled");
-					if (this.songPos == 0 || paramSolitary)
-						$("#skip-prev").addClass("disabled");
-				}
-
+				this.setStateSkipButtons(paramSolitary);
 				ctrls.emulatorChanged = false;
 
 				if (typeof paramSkipCSDb === "undefined" || !paramSkipCSDb) {
@@ -4764,19 +4754,28 @@ Browser.prototype = {
 	 * Set the enable/disable state of the 'Skip Next' and 'Skip Prev' buttons
 	 * whether currently in 'Infinity Radio' mode or not.
 	 */
-	setStateSkipButtons: function() {
+	setStateSkipButtons: function(paramSolitary) {
 		$("#skip-prev,#skip-next").removeClass("disabled");
-		if (main.playingInfinityRadio && main.infinityHistoryPos == 0) {
+
+		if (main.playingInfinityRadio) {
 			// At the start of playing history
-			$("#skip-prev").addClass("disabled");
-		} else if (this.songPos == this.songs.length - 1) {
-			// In the bottom of the folder
-			$("#skip-next").addClass("disabled");
-		} else if (this.songPos == 0) {
-			// In the top of the folder
-			$("#skip-prev").addClass("disabled");
+			if (main.infinityHistoryPos == 0)
+				$("#skip-prev").addClass("disabled");
+		} else if (paramSolitary) {
+			// Solitary playing
+			$("#skip-prev,#skip-next").addClass("disabled");
+		} else {
+			// Check for playable rows in both directions
+			var $rows = $("#songs tr");
+			var rowPos = this.songPos + this.subFolders;
+
+			$("#skip-prev").toggleClass("disabled",
+				!$rows.slice(this.subFolders, rowPos).not(".disabled").length);
+
+			$("#skip-next").toggleClass("disabled",
+				!$rows.slice(rowPos + 1, this.subFolders + this.songs.length).not(".disabled").length);
 		}
-	},
+	},	
 
 	/**
 	 * Are we inside the High Voltage SID Collection?
