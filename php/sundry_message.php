@@ -174,6 +174,8 @@ $random = array(
 	),
 );
 
+$base_url = $_SERVER['HTTP_HOST'] == LOCALHOST ? "//chordian/deepsid" : "//deepsid.chordian.net";
+
 switch ($account->getAdminSetting('sundry_message')) {
 	case 'random':
 		// Are we on Lemon64.com?
@@ -196,7 +198,7 @@ switch ($account->getAdminSetting('sundry_message')) {
 		$html = '
 			<span>The <a href="https://www.hvsc.c64.org/" target="_top">High Voltage SID Collection</a>
 			has been upgraded to the latest version #'.HVSC_VERSION.'.
-			Click <a href="//deepsid.chordian.net/?search='.HVSC_VERSION.'&type=new">here</a>
+			Click <a href="'.$base_url.'/?search='.HVSC_VERSION.'&type=new">here</a>
 			to see what\'s new in this update.</span>';
 		$type = 'news';
 		break;
@@ -205,7 +207,7 @@ switch ($account->getAdminSetting('sundry_message')) {
 		$html = '
 			<span><a href="http://www.c64music.co.uk/" target="_top">Compute\'s Gazette SID Collection</a>
 			has been upgraded to the latest version #'.CGSC_VERSION.'.
-			Click <a href="//deepsid.chordian.net/?search='.CGSC_VERSION.'&type=new">here</a>
+			Click <a href="'.$base_url.'/?search='.CGSC_VERSION.'&type=new">here</a>
 			to see what\'s new in this update.</span>';
 		$type = 'news';
 		break;

@@ -62,6 +62,11 @@ $html = '
 				<li><a href="'.$base_url.'?file=/GAMES/S-Z/Summer_Games.sid&tab=gb64">'.$home.'/GAMES/S-Z/Summer_Games.sid</a></li>
 			</ul>
 
+		<h4>Test of many developer labels in "primary release" in top</h4>
+			<ul>
+				<li><a href="'.$base_url.'?file=/MUSICIANS/O/Ouwehand_Reyn/Falcon_Tn.sid&tab=csdb">'.$home.'/MUSICIANS/O/Ouwehand_Reyn/Falcon_Tn.sid</a></li>
+			</ul>
+
 		<h4>Long group names in group box</h4>
 			<ul>
 				<li><a href="'.$base_url.'?file=/MUSICIANS/L/Luca/">'.$home.'/MUSICIANS/L/Luca/</a></li>
@@ -87,7 +92,7 @@ $html = '
 				<li><a href="'.$base_url.'?file=/MUSICIANS/O/Onebitman/Walking_in_the_Air.sid&tab=csdb">'.$home.'/MUSICIANS/O/Onebitman/Walking_in_the_Air.sid</a></li>
 			</ul>
 
-		<h4>Legacy CSDb cache data with no \'BACK\' button for sticky header</h4>
+		<h4>Legacy CSDb cache data with no \'BACK\' button for sticky header (deprecated)</h4>
 			<ul>
 				<li><a href="'.$base_url.'?file=/MUSICIANS/G/G-Fellow/A_Message_for_You.sid&tab=csdb">'.$home.'/MUSICIANS/G/G-Fellow/A_Message_for_You.sid</a></li>
 				<li><a href="'.$base_url.'?file=/MUSICIANS/G/G-Fellow/Neural_Consciousness_V2.sid&tab=csdb">'.$home.'/MUSICIANS/G/G-Fellow/Neural_Consciousness_V2.sid</a></li>

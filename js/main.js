@@ -612,7 +612,7 @@ var main = {
 	 * Open a pop-up window with only the width of the '#panel' area.
 	 */
 	popUpWindow: function() {
-		window.open(this.getHostName()+"/?mobile=1&popup=1", "_blank",
+		window.open(main.getHostName()+"/?mobile=1&popup=1", "_blank",
 			"'left=0,top=0,width=450,height="+(screen.height-150)+",scrollbars=no'");
 	},
 
@@ -1810,7 +1810,7 @@ main.bindEvents = function() {
 				// window.location.href = "http://www.wothke.ch/playmod/";
 			}
 		} else {
-			var link = "//deepsid.chordian.net/?file=/"+folder.replace("_High Voltage SID Collection/", "")+"/";
+			var link = main.getHostName()+"/?file=/"+folder.replace("_High Voltage SID Collection/", "")+"/";
 			//if (main.getParam("lemon")) link += "&lemon=1";
 			if (event.which == 2 && event.button == 1) {
 				// Middle mouse button for opening it in a new browser tab

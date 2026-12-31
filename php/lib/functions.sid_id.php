@@ -43,35 +43,32 @@ function identifyPlayer($collection_path) {
 	$cfg = fopen('../sidid.cfg', 'r');
 	if ($cfg === false) return '';
 
-	while (!feof($cfg)) {
+	while (($line = fgets($cfg)) !== false) {
 
-		$line = trim(fgets($cfg));
-		if (!empty($line)) {
-			$strings = explode(' ', $line);
-			$hex_array = array();
+		$line = trim($line);
+		if ($line === '') continue;
 
-			foreach($strings as $string) {
+		$strings = preg_split('/\s+/', $line);
+		$hex_array = array();
 
-				$token = T_NAME;
-				if ($string == '??') $token = T_ANY;
-				if (strtolower($string) == 'end') $token = T_END;
-				if (strtolower($string) == 'and') $token = T_AND;
-				if (strlen($string) == 2 && ctype_xdigit($string)) $token = hexdec($string);
+		// Player names occupy a line of their own.
+		if (count($strings) == 1) {
+			$player = $strings[0];
+			continue;
+		}
 
-				switch ($token) {
-					case T_NAME:
-						$player = $string;
-						break;
-						
-					case T_END:
-						$hex_array[] = T_END;
-						$config_array[$player][] = $hex_array;
-						break;
+		foreach ($strings as $string) {
+			if ($string == '??') $hex_array[] = T_ANY;
+			else if (strtolower($string) == 'and' || $string == '&&') $hex_array[] = T_AND;
+			else if (strtolower($string) == 'end') break;
+			else if (strlen($string) == 2 && ctype_xdigit($string)) $hex_array[] = hexdec($string);
+			else continue 2; // Ignore malformed signature lines
+		}
 
-					default:
-						$hex_array[] = $token;
-				}
-			}
+		// Both formats use one signature per line; END is optional.
+		if ($player !== '' && !empty($hex_array)) {
+			$hex_array[] = T_END;
+			$config_array[$player][] = $hex_array;
 		}
 	}
 
