@@ -5,7 +5,7 @@
  * Build an HTML page with details about the folder/composer. Includes charts
  * for players (bar chart) and active years (graph).
  * 
- * The group/work tables have been moved to the 'groups.php' file instead.
+ * The group/work tables use shared helpers; a cache miss is handled by groups.php.
  * 
  * As of October 2025, the file also returns HTML for the annex box.
  * 
@@ -18,6 +18,7 @@ require_once("lib/array.countries.php");
 require_once("lib/class.account.php"); // Includes setup
 require_once("lib/functions.csdb.php");
 require_once("lib/functions.exotic.php");
+require_once("lib/functions.groups.php");
 
 if (!isset($_SERVER['HTTP_X_REQUESTED_WITH']) || $_SERVER['HTTP_X_REQUESTED_WITH'] != 'XMLHttpRequest')
 	die("Direct access not permitted.");
@@ -31,7 +32,7 @@ if (isset($collection_path)) {
 
 	if (empty($collection_path))
 		 // Don't do root
-		die(json_encode(array('status' => 'ok', 'html' => '', 'annex_html' => '<div class="annexMsg">No profile to show.</div>')));
+		die(json_encode(array('status' => 'ok', 'groups_ready' => true, 'html' => '', 'annex_html' => '<div class="annexMsg">No profile to show.</div>')));
 
 	if (substr($collection_path, 0, 23) == 'CSDb Music Competitions' && strlen($collection_path) > 24) {
 
@@ -165,14 +166,14 @@ if (isset($collection_path)) {
 					$org_groups.
 					$user_comments.'</div>';
 
-				die(json_encode(array('status' => 'ok', 'html' => $html.'<i><small>Generated using the <a href="https://csdb.dk/webservice/" target="_blank">CSDb web service</a></small></i>', 'annex_html' => $annex_html)));
+				die(json_encode(array('status' => 'ok', 'groups_ready' => true, 'html' => $html.'<i><small>Generated using the <a href="https://csdb.dk/webservice/" target="_blank">CSDb web service</a></small></i>', 'annex_html' => $annex_html)));
 			}
 
 		} catch(PDOException $e) {
 			$account->logActivityError(basename(__FILE__) . ' (compo)', $e->getMessage());
 			die(json_encode(array('status' => 'error', 'message' => DB_ERROR)));
 		}
-		die(json_encode(array('status' => 'ok', 'html' => $html, 'annex_html' => $annex_html)));
+		die(json_encode(array('status' => 'ok', 'groups_ready' => true, 'html' => $html, 'annex_html' => $annex_html)));
 
 	} else {
 
@@ -508,6 +509,26 @@ if ($name == '?')
 $csdb_compo_folder = 'CSDb Music Competitions';
 $exotic_folder = '_Exotic SID Tunes Collection';
 
+// If possible, render both groups tables in the initial response.
+// Do not contact CSDb here; groups.php handles cache misses asynchronously.
+$groups_tables = false;
+$has_dexter_groups = $collection_path != $csdb_compo_folder && $collection_path != $exotic_folder && $collection_path != $upload_folder;
+$has_annex_groups = isset($row) && !$is_groups_folder;
+$groups_ready = !isset($row) || (!$has_dexter_groups && !$has_annex_groups);
+
+if (!$groups_ready) {
+	try {
+		$groups = getGroupsData($account, $row, false);
+		if ($groups !== false) {
+			$groups_tables = buildGroupsTables($db, $collection_path, $row, $groups['data']);
+			$groups_ready = true;
+		}
+	} catch (PDOException $e) {
+		// Keep the initial profile usable; the existing AJAX request can retry.
+		$account->logActivityError(basename(__FILE__).' (groups)', $e->getMessage());
+	}
+}
+
 $clink = '';
 if (isset($row)) {
 	$clink_name = empty($row->short_name) ? $row->full_name : $row->short_name;
@@ -610,7 +631,7 @@ if (isset($row)) {
 		  . '<div class="annex-condensed" style="position:relative;float:right;top:-4px;">' . $annex_born
 		  . $annex_died . '</div>'
 		  . $annex_country .
-		// Below is empty groups/work table placeholder
+		// Groups/work table (or asynchronous loading placeholder)
 		(!$is_groups_folder ?
 			// Activity (years) - sort of reverse engineered 'Chartist'
 			(strpos($collection_path, $upload_folder) === false ?
@@ -643,10 +664,10 @@ if (isset($row)) {
 				</div>'
 				: '').
 				// Groups table
-				'<div id="annex-groups-box"><table id="annex-table-groups" class="tight top" style="min-width:100%;font-size:14px;margin-top:5px;">'.
-				'<tr>'.
+				'<div id="annex-groups-box"><table id="annex-table-groups" data-groups-ready="'.($groups_ready ? '1' : '0').'" class="tight top" style="min-width:100%;font-size:14px;margin-top:5px;">'.
+				($groups_tables !== false ? $groups_tables['annex_html'] : '<tr>'.
 					'<td id="annex-table-message" class="topline bottomline leftline rightline" style="height:30px;padding:0 !important;text-align:center;">'.($spinner ? '<img class="loading-dots" src="images/loading_threedots.svg" alt="" style="margin-top:10px;" />' : '<div class="no-profile">No profile data</div>').'</td>'.
-				'</tr>'.
+				'</tr>').
 				'</table></div>'
 			: '');
 			
@@ -684,12 +705,12 @@ $html = '<table style="border:none;margin-bottom:0;"><tr>'.
 				: '').
 			'</td>'.
 		'</tr></table>'.
-		// Below is empty groups/work table placeholder
+		// Groups/work table (or asynchronous loading placeholder)
 		($collection_path != $csdb_compo_folder && $collection_path != $exotic_folder && $collection_path != $upload_folder ?
-			'<div id="groups-box"><table id="table-groups" class="tight top" style="min-width:100%;font-size:14px;margin-top:5px;">'.
-				'<tr>'.
+			'<div id="groups-box"><table id="table-groups" data-groups-ready="'.($groups_ready ? '1' : '0').'" class="tight top" style="min-width:100%;font-size:14px;margin-top:5px;">'.
+				($groups_tables !== false ? $groups_tables['dexter_html'] : '<tr>'.
 					'<td id="table-message" class="topline bottomline leftline rightline" style="height:30px;padding:0 !important;text-align:center;">'.($spinner ? '<img class="loading-dots" src="images/loading_threedots.svg" alt="" style="margin-top:10px;" />' : '<div class="no-profile">No profile data</div>').'</td>'.
-				'</tr>'.
+				'</tr>').
 			'</table></div>' : '').
 		'<div class="corner-icons">'.
 			'<div id="profilechange" style="'.($csdb_id ? 'left:-153' : 'right:-3').'px;"></div>'.
@@ -780,6 +801,7 @@ echo json_encode(array(
 	'status'		=> 'ok',
 	'html'			=> $html,
 	'annex_html'	=> $annex_html,
-	'rating'		=> $rating
+	'rating'		=> $rating,
+	'groups_ready' => $groups_ready
 ));
 ?>

@@ -2173,6 +2173,7 @@
 						<ul>
 							<li>Song lengths now accept periods for milliseconds in the 'SID Happens' upload wizard.</li>
 							<li>The 'SID Happens' upload wizard now recognizes the latest player types.</li>
+							<li>The groups table in the profile tab is now cached for several days, resulting in faster loading and considerably fewer requests to the CSDb web service.</li>
 						</ul>
 
 						<h3>December 30, 2026</h3>

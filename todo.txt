@@ -8,10 +8,6 @@ ToDo
 
 TO BE DONE
 ¯¯¯¯¯¯¯¯¯¯
-- Cache profile groups tables. It doesn't have to be in files, I guess it could be compressed and
-  stored in the database? Also, make the usual timeout until refreshed from CSDb, until then it
-  is shown from the database. It will usually be much faster too.
-
 - Rename admin button "Info" to "Logs" and create a new "Info" button as the first one. Clicking
   it will show a two column table with ALL information about the currently selected SID row.
 
