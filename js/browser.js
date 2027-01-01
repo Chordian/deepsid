@@ -868,6 +868,7 @@ Browser.prototype = {
 				viz.initGraph(this.chips);
 				viz.startBufferEndedEffects();
 				this.conditionalStopPlay(paramWait);
+				main.adminShowSIDInfo(this.songs[this.songPos].fullname.substr(this.ROOT_HVSC.length + 1));
 
 			}.bind(this));
 

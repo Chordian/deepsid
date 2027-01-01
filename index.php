@@ -1223,7 +1223,8 @@
 				<?php if ($is_admin): ?>
 					<div id="sticky-admin"><h2 style="margin-top:0;">Admin</h2>
 						<div class="admin-cat-buttons">
-							<button class="admin-cat-button ac-info button-on" data-category="info">Info</button>
+							<button class="admin-cat-button ac-sid button-off" data-category="sid">SID</button>
+							<button class="admin-cat-button ac-logs button-on" data-category="logs">Logs</button>
 							<button class="admin-cat-button ac-settings button-off" data-category="settings">Set</button>
 							<button class="admin-cat-button ac-scripts button-off" data-category="scripts">PHP</button>
 							<button class="admin-cat-button ac-test button-off" data-category="test">Test</button>

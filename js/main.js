@@ -107,6 +107,8 @@ var main = {
 	sundryHeight:				0,			// The current height of the sundry box
 	sundryTab:					'',			// Currently selected sundry tab
 
+	adminCategory:				'',			// Admin only: Currently selected tab category
+
 	tabPrevScrollPos: {
 		profile:	{ pos: 0, reset: false },
 		csdb:		{ pos: 0, reset: false },
@@ -314,6 +316,24 @@ var main = {
 		}
 		const value = DeepSID.adminSettings[key];
 		return value !== undefined ? value : null;
+	},
+
+	/**
+	 * Update the SID section in the 'Admin' tab, if it's shown.
+	 * 
+	 * @param {string} fullname		The SID filename including folders
+	 */
+	adminShowSIDInfo: function(fullname) {
+		if (main.adminCategory !== "sid") return;
+
+		var $topicAdmin = $("#topic-admin");
+		$topicAdmin.empty();
+
+		$.get("php/admin_sid.php", { fullname: fullname }, function(data) {
+			browser.validateData(data, function(data) {
+				$topicAdmin.append(data.html);
+			});
+		});
 	},
 
 	/**
@@ -1117,7 +1137,7 @@ var main = {
 				// No, does the file exist in the root SH folder, i.e. the current year?
 				if (!main.sidHappensFileExists(fileParam)) {
 					// No, figure out if it exists in one of the year subfolders then (backwards from latest)
-					for (var shYear = 2025; shYear >= 2020; shYear--) {
+					for (var shYear = 2026; shYear >= 2020; shYear--) {
 						var yearFolder = fileParam.replace("SID Happens/", "SID Happens/"+shYear+"/");
 						if (main.sidHappensFileExists(yearFolder)) {
 							fileParam = yearFolder;
@@ -1968,9 +1988,9 @@ main.bindAdminEvents = function() {
 	 * Clicking an admin category button.
 	 */
 	$("#sticky-admin").on("click", "button", function(event) {
-		var category = $(event.target).attr("data-category");
+		main.adminCategory = $(event.target).attr("data-category");
 
-		if (category == "db") {
+		if (main.adminCategory == "db") {
 			window.open("https://deepsid.chordian.net/php/adminer_gate.php", "_blank");
 			return;
 		}
@@ -1979,9 +1999,12 @@ main.bindAdminEvents = function() {
 		$(this).removeClass("button-off").addClass("button-on");
 		$("#topic-admin").empty();
 
-		switch (category) {
-			case "info":
-				$.get("php/admin_info.php", function(data) {
+		switch (main.adminCategory) {
+			case "sid":
+				main.adminShowSIDInfo(browser.songs[browser.songPos]?.fullname.substr(browser.ROOT_HVSC.length + 1));
+				break;
+			case "logs":
+				$.get("php/admin_logs.php", function(data) {
 					browser.validateData(data, function(data) {
 						$("#topic-admin").append(data.html);
 					});
@@ -2539,7 +2562,7 @@ main.bindDexterEvents = function() {
 		if (topic === "admin") {
 			$("#sticky-admin").show();
 			if ($("#topic-admin").html() === "") {
-				$("#sticky-admin button.ac-info").trigger("click");
+				$("#sticky-admin button.ac-logs").trigger("click");
 			}
 		}
 

@@ -2,7 +2,7 @@
 /**
  * DeepSID
  *
- * Show the information page in the 'Admin' tab.
+ * Show the page with access to logs in the 'Admin' tab.
  * 
  * For administrators only.
  * 
@@ -18,7 +18,7 @@ if (!$account->isAdmin())
 
 $base_url = $_SERVER['HTTP_HOST'] == LOCALHOST ? "http://chordian/deepsid/php/" : "https://deepsid.chordian.net/php/";
 
-$html = '<h3>Information</h3>
+$html = '<h3>Logs</h3>
 			<h4>Tracking</h4>
 				<div class="script">
 					<div class="monitor">Visitor tracking</div>
@@ -47,7 +47,8 @@ $html = '<h3>Information</h3>
 				</div>
 	';
 
-$html .=  '<h4>PHP constants</h4>
+$html .=  '<h3 style="margin-top:24px;">PHP information</h3>
+	<h4>PHP constants</h4>
 	<table style="font-size:13px;">
 		<tr>
 			<th style="width:2%;">PHP_VERSION</th>

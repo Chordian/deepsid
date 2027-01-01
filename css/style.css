@@ -4837,7 +4837,7 @@ input[type=range]::-ms-track {
 			background: none;
 			border-color: var(--color-text-dim);
 			letter-spacing: 0.5px;
-		}	
+		}
 
 	#topic-admin .setting,
 	#topic-admin .script {
@@ -4940,6 +4940,19 @@ input[type=range]::-ms-track {
 		#admin-notes-info {
 			margin-left: 8px;
 			color: var(--color-text-admin-span);
+		}
+
+	#sticky-admin button.ac-sid:before {
+		content: "";
+		width: 14px;
+		height: 14px;
+		padding-right: 18px;
+		filter: var(--svg-filter-white);
+		background: url(../images/composer_arrowleft.svg) 0 0 / 14.5px 14.5px no-repeat;
+	}
+
+		#sticky-admin .admin-cat-buttons .button-on:before {
+			filter: var(--svg-filter-icon-visuals);
 		}
 
 /* ---- Right side container with tabs -------------------------------------- */

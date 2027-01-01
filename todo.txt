@@ -8,9 +8,6 @@ ToDo
 
 TO BE DONE
 ¯¯¯¯¯¯¯¯¯¯
-- Rename admin button "Info" to "Logs" and create a new "Info" button as the first one. Clicking
-  it will show a two column table with ALL information about the currently selected SID row.
-
 - BUG: When right-clicking a file in a playlist that comes from the SH folder, you can edit and
   delete it. Remove those options in that situation, they're for the SH folder only.
 
@@ -20,14 +17,14 @@ TO BE DONE
 
 - Clean up the HVSC update "howto" text file after HVSC update #86.
 
+- Make a +/- expander/minimizer button for the groups table in the profile tab.
+
 - A W A I T : Rewrite 'howto_update_gb64.txt' when/if the next GameBase64 update v20 arrives. See
   the .txt file for a few preliminary things to test.
 
 
 REALLY CONSIDER THIS
 ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
-- Continue updating CGSC profiles (next up is "D").
-- Maybe place "Misc" in CGSC in top, above a divider line?
 - For redirect links, add a BACK button in both STIL tabs (to complement the 'b' hotkey).
 - CSDb Music Competitions: Add a flag icon after countries in the browser SID list itself.
 - The player text lines by the Chartist bars could be filter links.
@@ -59,6 +56,8 @@ MAYBE CONSIDER THIS
 - Keyboard: If 'ArrowRight' is pressed while on a folder, enter the folder.
 - Mobile: Try to make a "long press" on a SID row, to show the context menu.
 - Infinity Radio: Make the user settings toggle for skipping two stars or less work here too.
+- Continue updating CGSC profiles (next up is "D").
+- Maybe place "Misc" in CGSC in top, above a divider line?
 
 - Andy Zeidler: A number on a profile page indicating how many playlists the artist has tunes in.
 
