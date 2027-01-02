@@ -8,16 +8,7 @@ ToDo
 
 TO BE DONE
 ¯¯¯¯¯¯¯¯¯¯
-- BUG: When right-clicking a file in a playlist that comes from the SH folder, you can edit and
-  delete it. Remove those options in that situation, they're for the SH folder only.
-
-- Update the HVSC update process so it handles SID count and FM OPL next time. UPDATE: In fact,
-  make it so all SID v5 fields are populated properly by the relevant PHP script. If the file is
-  not a SID v5 format, the SID count and FML OPL fields can still be set.
-
 - Clean up the HVSC update "howto" text file after HVSC update #86.
-
-- Make a +/- expander/minimizer button for the groups table in the profile tab.
 
 - A W A I T : Rewrite 'howto_update_gb64.txt' when/if the next GameBase64 update v20 arrives. See
   the .txt file for a few preliminary things to test.
@@ -172,6 +163,10 @@ MAYBE CONSIDER THIS
 
 - BUG: The following link never loads in LOCALHOST. It does work online, though.
   http://chordian/deepsid/?file=/MUSICIANS/T/Trident/China_Thai_Lunch_Demo.sid
+
+- BUG: If you delete a file in the SH folder that was added to a playlist, the file is also
+  deleted fine there, but the folder count is not decreased. (It's rare that a file is deleted in
+  the SH folder, and when it does happen, it's unlikely that someone added it to a playlist.)
 
 - Investigate if it's possible to add support for logging in with e.g. Google or FB accounts.
   UPDATE: Idea for design - instead of "User" and "Pw" boxes as default, show three buttons for

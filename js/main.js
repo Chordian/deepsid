@@ -2712,6 +2712,21 @@ main.bindDexterEvents = function() {
 		$("#redirect-back").empty().append(prevRedirect);
 		return false;
 	});
+
+	/**
+	 * Clicking the button for hiding or showing the groups box in the profile.
+	 */
+	$("#topic-profile").on("click", ".groups-close", function() {
+		var $this = $(this);
+		if ($this.html() == "SHOW") {
+			$this.empty().append("HIDE");
+			$("#groups-box").slideDown();
+		} else {
+			$this.empty().append("SHOW");
+			$("#groups-box").slideUp();
+		}
+		//$("#topic-profile h3").first().css("margin-top", "16px"); not first! It could target handle ><
+	});
 }
 
 // ==============================

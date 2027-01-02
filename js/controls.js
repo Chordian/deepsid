@@ -332,6 +332,7 @@ Controls.prototype = {
 				viz.initGraph(browser.chips);
 				viz.startBufferEndedEffects();
 				browser.conditionalStopPlay();
+				main.adminShowSIDInfo(browser.songs[browser.songPos].fullname.substr(browser.ROOT_HVSC.length + 1));
 
 				// Mark the next row in the browser list
 				$("#songs tr").removeClass("selected");

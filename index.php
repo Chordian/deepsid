@@ -2170,6 +2170,11 @@
 					<div id="topic-changes" class="topic" style="display:none;">
 						<h2>Changes</h2>
 
+						<h3>January 2, 2027</h3>
+						<ul>
+							<li>You can now show or hide the groups table in the 'Profile' tab.</li>
+						</ul>
+
 						<h3>December 31, 2026</h3>
 						<ul>
 							<li>Song lengths now accept periods for milliseconds in the 'SID Happens' upload wizard.</li>

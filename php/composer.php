@@ -707,7 +707,7 @@ $html = '<table style="border:none;margin-bottom:0;"><tr>'.
 		'</tr></table>'.
 		// Groups/work table (or asynchronous loading placeholder)
 		($collection_path != $csdb_compo_folder && $collection_path != $exotic_folder && $collection_path != $upload_folder ?
-			'<div id="groups-box"><table id="table-groups" data-groups-ready="'.($groups_ready ? '1' : '0').'" class="tight top" style="min-width:100%;font-size:14px;margin-top:5px;">'.
+			'<button class="groups-close">HIDE</button><div id="groups-box"><table id="table-groups" data-groups-ready="'.($groups_ready ? '1' : '0').'" class="tight top" style="min-width:100%;font-size:14px;margin-top:5px;">'.
 				($groups_tables !== false ? $groups_tables['dexter_html'] : '<tr>'.
 					'<td id="table-message" class="topline bottomline leftline rightline" style="height:30px;padding:0 !important;text-align:center;">'.($spinner ? '<img class="loading-dots" src="images/loading_threedots.svg" alt="" style="margin-top:10px;" />' : '<div class="no-profile">No profile data</div>').'</td>'.
 				'</tr>').
@@ -733,7 +733,7 @@ if ($collection_path == $exotic_folder) {
 	
 } else if ($collection_path != $csdb_compo_folder && strpos($collection_path, '/GROUPS') === false) {
 	// Charts for HVSC sub folders as well as custom "_" folders
-	$html .= '<h3 style="margin-top:21px;">Active years<div class="legend">X = year (1982-)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Y = number of SID files</div></h3>
+	$html .= '<h3 style="margin-top:14px;">Active years<div class="legend">X = year (1982-)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Y = number of SID files</div></h3>
 		<div id="ct-years"></div>'.
 		(!$is_CGSC
 			? '<h3 style="margin-top:0;">Players used</h3><div id="ct-players"></div>'

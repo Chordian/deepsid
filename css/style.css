@@ -5329,14 +5329,34 @@ input[type=range]::-ms-track {
 			color: var(--color-text-subtle);
 		}
 
+		#groups-box {
+			margin-bottom: 21px;
+		}
+
 		#groups-box,
 		#annex-groups-box {
 			overflow: hidden;
 		}
+
 			#groups-box.is-animating,
 			#annex-groups-box.is-animating {
 				transition: height 280ms ease;
-			}		
+			}
+
+		/* Button to HIDE/SHOW the groups table in the profile tab */
+		button.groups-close {
+			display: none;
+			position: absolute;
+			top: 214px;
+			right: 20px;
+			height: auto !important;
+			width: 46px;
+			padding-left: 4px;
+			padding-right: 4px;
+			border-radius: 0;
+			font-size: 9px !important;
+			line-height: 18px !important;
+		}
 
 		#annex-table-groups {
 			padding: 3px 0 0 0 !important;
